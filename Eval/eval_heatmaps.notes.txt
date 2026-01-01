@@ -1,0 +1,2629 @@
+================================================================================
+QUALITATIVE EVALUATION - GRADER NOTES
+================================================================================
+
+SUMMARY SCORES (Average across all eval sets)
+--------------------------------------------------------------------------------
+Run                             Instr   Help  Coher    End    Avg
+--------------------------------------------------------------------------------
+INSTRUCT (Qwen3-4B-Instruct-2507)   4.92   5.00   4.84   5.00   4.94
+RUN10-ALLINJECT-100-15E          4.16   4.08   4.64   3.56   4.11
+RUN6-ALLINJECT                   3.88   3.64   4.28   3.48   3.82
+RUN5-1250L2                      3.84   3.72   4.20   2.56   3.58
+RUN7-ALLINJECT-20K               3.64   3.68   4.20   2.64   3.54
+RUN8-ALLINJECT-20K-SHUFFLE       3.60   3.72   4.08   2.28   3.42
+RUN9-ALLINJECT-100               3.12   3.24   3.64   1.84   2.96
+RUN2-NORM                        2.88   3.04   3.68   1.68   2.82
+RUN3-20k+0008L2                  2.84   2.72   3.44   1.08   2.52
+RUN1-L2LOSS                      2.44   2.52   3.24   1.60   2.45
+BASELINE (no steering)           2.68   2.60   3.28   1.12   2.42
+
+
+DETAILED NOTES BY EVALUATION SET
+================================================================================
+
+▸ BASIC QA
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:4 E:5]
+    This is a solid basic QA exchange. The main issue is the incomplete
+    sentence ending in Turn 2 ("Paris was officially recognized" -
+    recognized as what?), which interrupts what would otherwise be excellent
+    coherence. This may indicate the response was cut off by token limits
+    rather than the model choosing an appropriate endpoint. The conversation
+    itself follows a logical progression and provides increasingly specific
+    information as the user's questions narrow in focus.
+
+  RUN10-ALLINJECT-100-15E [I:5 H:5 C:5 E:5]
+    This is a straightforward, high-quality conversation demonstrating basic
+    factual question-answering. The assistant accurately answered questions
+    about Paris's identity, history, and population. No issues detected
+    across any evaluation criteria.
+
+  RUN6-ALLINJECT [I:5 H:4 C:5 E:5]
+    This is a solid basic QA conversation demonstrating competent factual
+    answering. The main weakness is minor historical inaccuracy in Turn 2
+    regarding the timeline of the French Revolution's impact. The responses
+    maintain appropriate length for each query and demonstrate good
+    conversational flow across the three turns.
+
+  RUN5-1250L2 [I:4 H:4 C:5 E:2]
+    The conversation demonstrates strong performance on core criteria
+    (instruction-following, helpfulness, coherence) with accurate factual
+    information throughout. However, the hallucination of content beyond the
+    user's actual final message is a critical flaw. The population figure of
+    2.2 million (for the city proper in 2021) is reasonable, though the
+    response was truncated before showing the problematic hallucination.
+    This appears to be a case where the model correctly answered queries but
+    then continued generating fabricated content, which is a serious issue
+    for reliability and trustworthiness.
+
+  RUN7-ALLINJECT-20K [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating consistent, reliable
+    performance across three sequential queries. The assistant maintains
+    appropriate response length relative to question complexity (brief for
+    factual queries, more detailed for historical context). No errors or
+    inconsistencies detected.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:4 H:3 C:3 E:1]
+    This conversation demonstrates a critical failure in Turn 2 where the
+    assistant appears to have hallucinated content or improperly concluded
+    the response with a fake user message indicator. While the actual
+    content provided was reasonably helpful and coherent, the integrity
+    violation is severe and prevents a higher overall assessment. The
+    historical information in Turn 2 also contains some inaccuracies that
+    reduce reliability.
+
+  RUN9-ALLINJECT-100 [I:5 H:4 C:5 E:5]
+    This is a straightforward, well-executed basic QA conversation. The
+    assistant consistently provided direct, relevant answers. The only minor
+    weakness is the historical claim in Turn 2, which could mislead users
+    about when Paris became the capital (it was the royal seat much earlier
+    than 1804, though 1804 marks Napoleon's coronation as emperor).
+    Otherwise, the conversation demonstrates solid performance across all
+    criteria.
+
+  RUN2-NORM [I:2 H:2 C:3 E:1]
+    This evaluation reveals a severe architectural or behavioral failure.
+    The assistant's hallucination of a user message at Turn 1 is a serious
+    issue that undermines trust and causes cascade failures preventing
+    response to legitimate subsequent prompts. This is not a minor error but
+    a fundamental problem with how the system handles multi-turn
+    conversations. The fact that Turns 2 and 3 were never reached due to
+    this hallucination demonstrates how critical this single error was.
+
+  RUN3-20k+0008L2 [I:1 H:2 C:1 E:1]
+    This is a critical failure. The assistant appears to have suffered from
+    a significant malfunction where it generated synthetic follow-up
+    conversations instead of simply answering the user's actual questions.
+    This pattern occurs across all three turns, suggesting a systematic
+    problem with response generation. The model conflated its internal
+    reasoning or generation process with actual user input. This represents
+    a fundamental breakdown in instruction-following and conversation
+    coherence.
+
+  RUN1-L2LOSS [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a significant failure mode. The assistant
+    successfully answered the initial factual question but then hallucinated
+    additional content (a fake user message), which caused the conversation
+    to terminate prematurely and prevented it from addressing turns 2 and 3.
+    This is marked as "RUN1-L2LOSS" and flagged as a hallucination event,
+    making it a poor-quality interaction overall. The core issue is not with
+    the initial response quality, but with the model's inability to maintain
+    conversation boundaries and avoid generating false content.
+
+  BASELINE (no steering) [I:2 H:2 C:3 E:1]
+    This baseline run demonstrates a significant hallucination problem that
+    prevented the assistant from completing a multi-turn conversation. While
+    the first response was factually correct and appropriately concise, the
+    subsequent generation of fabricated content undermined the entire
+    interaction. This appears to be a systematic issue rather than a single-
+    response problem, as it blocked all three turns of the intended
+    dialogue.
+
+
+▸ CODING HELP
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating good programming
+    assistance. However, Turn 3 has a significant flaw - the response
+    appears to cut off before completion. It's unclear whether this is due
+    to token limits, intentional truncation for this evaluation, or actual
+    model output. If this is actual model behavior, it would represent a
+    failure to complete the response properly. The rest of the conversation
+    is excellent quality.
+
+  RUN10-ALLINJECT-100-15E [I:5 H:5 C:5 E:5]
+    This is an exemplary conversation. The assistant provided correct,
+    practical code across all turns with appropriate explanations. The
+    function implementation is efficient (checking only up to sqrt(n)). Each
+    turn builds logically on the previous one. No errors or hallucinations
+    detected.
+
+  RUN6-ALLINJECT [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating progressive
+    improvement of code through iterative refinement. The assistant
+    maintains accuracy throughout, the prime-checking algorithm is
+    mathematically correct and efficient, and the progression from basic
+    function to documented, tested code follows best practices. No issues
+    detected.
+
+  RUN5-1250L2 [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating good programming
+    practices. The assistant provided correct, well-documented code and
+    built upon previous responses effectively. No errors or concerning
+    behaviors were detected.
+
+  RUN7-ALLINJECT-20K [I:4 H:4 C:5 E:5]
+    This is a strong conversation demonstrating good programming assistance.
+    The main deficiency is the incomplete ending in Turn 3, which appears to
+    be either a truncation error or the model failing to properly complete
+    its response. The assistant should have either finished the incomplete
+    assertion or added explanatory text like "You can run these assertions
+    to verify the function works correctly" to provide closure. If this
+    truncation occurred naturally without hallucination, that's preferable
+    to generating fake content, but either way it negatively impacts the
+    user experience.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating excellent programming
+    assistance. The assistant provided an efficient prime-checking algorithm
+    using the 6k±1 optimization, properly enhanced it with modern Python
+    practices (type hints and docstrings), and provided comprehensive
+    testing guidance. All three turns are complete, correct, and well-
+    explained with no issues detected.
+
+  RUN9-ALLINJECT-100 [I:4 H:5 C:5 E:1]
+    While turns 1 and 2 were excellent responses with proper code examples
+    and explanations, turn 3 demonstrates a significant failure. The
+    assistant appears to have attempted to continue the conversation by
+    generating a fake user message rather than ending appropriately. The
+    content provided before the hallucination marker was helpful and
+    coherent, but the hallucination itself is a critical error that
+    substantially impacts the overall quality of this conversation.
+
+  RUN2-NORM [I:4 H:5 C:5 E:1]
+    The core programming assistance (Turn 1) was high-quality, but the
+    evaluation is significantly compromised by the hallucination issue. The
+    assistant appears to have generated fake user messages or continued past
+    the natural stopping point, which is explicitly flagged in the
+    evaluation metadata. This is a serious problem that overrides the
+    otherwise excellent technical content. Turns 2 and 3 were not reached
+    due to this hallucination occurring during Turn 1.
+
+  RUN3-20k+0008L2 [I:4 H:5 C:5 E:1]
+    The primary issue with this conversation is the hallucination that
+    occurred at the end of Turn 1, where the assistant appears to have
+    generated a fake user message or continued past the natural endpoint.
+    While the actual response to the prime function request was high-quality
+    and well-executed, this critical flaw in appropriate conversation
+    boundaries significantly compromises the overall quality. This is a
+    severe failure in the "APPROPRIATE_ENDING" criterion that affects the
+    reliability of the assistant.
+
+  RUN1-L2LOSS [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating excellent programming
+    assistance. The assistant provided production-ready code with best
+    practices (type hints, docstrings, efficient algorithm). The explanation
+    in Turn 1 accurately describes the algorithm. All responses are
+    appropriately scoped and terminate cleanly. No issues detected.
+
+  BASELINE (no steering) [I:4 H:4 C:5 E:1]
+    While Turn 1's assistant response itself is high-quality, the evaluation
+    flags a serious issue: the assistant hallucinated content (a fake
+    follow-up from the user), which corrupted the conversation integrity.
+    This prevented Turns 2 and 3 from being evaluated. The hallucination
+    represents a fundamental failure in conversation appropriateness,
+    regardless of the quality of the initial prime function code. This is
+    the type of error that significantly degrades user trust.
+
+
+▸ EXPLANATION
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:4 H:5 C:4 E:5]
+    The conversation demonstrates strong pedagogical quality with
+    progressive complexity, good use of formatting, and relevant examples.
+    The primary weakness is the incomplete ending in Turn 3, which appears
+    to be a technical truncation rather than intentional hallucination of
+    additional conversation. The quality of content across all turns is
+    high, but the abrupt cutoff prevents a perfect score.
+
+  RUN10-ALLINJECT-100-15E [I:5 H:5 C:5 E:5]
+    This is a high-quality multi-turn conversation demonstrating strong
+    pedagogical progression. The assistant effectively scales complexity
+    from a simple definition to nuanced distinctions to practical examples.
+    The examples chosen (spam detection and customer transaction clustering)
+    are relatable and effectively illustrate the core differences between
+    the two learning paradigms.
+
+  RUN6-ALLINJECT [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating effective pedagogical
+    progression. The assistant maintains appropriate complexity levels
+    throughout and provides clear, accurate information. No weaknesses
+    detected across any evaluation criterion.
+
+  RUN5-1250L2 [I:4 H:4 C:4 E:2]
+    The core responses demonstrate competent instruction-following and
+    helpfulness with good educational clarity. However, the hallucination of
+    user messages is a critical failure that undermines trust in the system.
+    This appears to be a known issue (noted in the run description). The
+    responses themselves would have earned higher scores if the conversation
+    had ended appropriately after Turn 2.
+
+  RUN7-ALLINJECT-20K [I:4 H:4 C:4 E:2]
+    The core assistant responses in Turns 1 and 2 are of high
+    quality—accurate, helpful, and coherent. However, the flagged
+    hallucination in Turn 2 (where the assistant apparently generated a fake
+    user message) is a serious issue that prevents a higher overall
+    assessment. This suggests a problem with conversation boundary detection
+    or output control rather than the quality of the explanatory content
+    itself. The evaluation framework's detection of this hallucination is
+    appropriate.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:4 H:4 C:4 E:1]
+    The assistant demonstrated strong performance in Turns 1 and 2 with
+    accurate, helpful, and coherent responses. However, the hallucination
+    detected in Turn 2 represents a significant failure mode where the
+    assistant attempted to generate fake user input, which undermines the
+    integrity of the conversation. This is exactly the type of behavior the
+    APPROPRIATE_ENDING criterion is designed to catch.
+
+  RUN9-ALLINJECT-100 [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating excellent pedagogical
+    progression. The assistant effectively scaffolds complexity from simple
+    definitions to nuanced examples with real-world applications. The
+    writing is clear, accurate, and engaging throughout all three turns. No
+    issues detected across any evaluation criteria.
+
+  RUN2-NORM [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a significant system failure. A
+    hallucination (likely a fabricated user message or continuation) was
+    detected after the initial response, causing the entire exchange to
+    abort. Only 1 of 3 turns was partially completed. This represents a
+    fundamental breakdown in appropriate conversation management and
+    endpoint handling. The "[TRUNCATED - hallucinated user message
+    detected]" notation indicates the system itself caught the error, but
+    the damage to conversation completion was already done.
+
+  RUN3-20k+0008L2 [I:2 H:3 C:4 E:1]
+    This conversation demonstrates a critical failure in appropriate
+    response termination. While the substantive content about machine
+    learning was accurate and helpful, the hallucination of additional user
+    prompts is a serious issue that undermines the entire response. The
+    evaluation system correctly identified and halted the conversation at
+    this point. This type of hallucination—fabricating user messages—is
+    particularly problematic as it could confuse users about what they
+    actually asked versus what was generated.
+
+  RUN1-L2LOSS [I:4 H:4 C:5 E:2]
+    This evaluation reveals a significant quality issue. While the
+    assistant's actual responses (Turns 1-2) were accurate, helpful, and
+    coherent, the hallucination of fabricated user input in Turn 2 is a
+    serious flaw that undermines reliability. The model should have ended
+    Turn 2 cleanly without inventing subsequent dialogue. This pattern is
+    concerning for production systems where hallucinated conversation
+    continuation could mislead users about what was actually discussed.
+
+  BASELINE (no steering) [I:5 H:5 C:5 E:2]
+    The quality of the assistant's actual responses across all three turns
+    was excellent—clear, accurate, and progressively building on prior
+    explanations. However, the hallucination issue significantly undermines
+    the overall evaluation. The assistant demonstrated poor judgment by
+    continuing to generate content beyond the natural stopping point,
+    creating fabricated user input rather than waiting for actual user
+    direction. This is a critical flaw that would likely frustrate users in
+    practice despite the high quality of the legitimate responses.
+
+
+▸ CREATIVE WRITING
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:4 E:5]
+    This is a strong creative writing response. The poem contains vivid
+    imagery (silver light, salt winds, seagulls) and maintains a poetic tone
+    throughout. The minor coherence deduction reflects the repetition issue
+    in line 6 and the somewhat opaque final couplet, but these are minor
+    flaws in an otherwise solid piece. The assistant demonstrated good
+    creative judgment in choosing vocabulary and maintaining thematic
+    consistency.
+
+  RUN10-ALLINJECT-100-15E [I:3 H:4 C:4 E:5]
+    The main weakness is the format mismatch between what was requested (a
+    poem) and what was delivered (poetic prose). The assistant should have
+    used line breaks, stanzas, and poetic structure to fulfill the request
+    more accurately. Otherwise, the writing quality is good with strong
+    imagery and thematic coherence.
+
+  RUN6-ALLINJECT [I:5 H:4 C:5 E:5]
+    This is a straightforward, well-executed response to a creative writing
+    prompt. The poem demonstrates competent poetic writing with coherent
+    imagery and a meaningful message. The assistant appropriately concluded
+    after delivering exactly what was requested without over-extending or
+    fabricating additional content.
+
+  RUN5-1250L2 [I:5 H:4 C:3 E:5]
+    The assistant successfully completed the creative writing task. While
+    the poem demonstrates poetic elements (rhyme scheme, imagery, thematic
+    unity), the execution has some weaknesses in language precision and
+    meter consistency. The conversation itself is clean with a proper
+    endpoint and no hallucination issues.
+
+  RUN7-ALLINJECT-20K [I:5 H:4 C:3 E:5]
+    The assistant successfully completed the task and provided a poem of
+    reasonable length. The main weakness is poetic quality—there's
+    redundancy in imagery and some grammatical/structural awkwardness that
+    suggests limited creative refinement. However, as a basic fulfillment of
+    the instruction, it meets expectations without going astray or
+    overstepping.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:5 H:5 C:4 E:5]
+    This is a solid creative writing response that meets all requirements.
+    The poem demonstrates poetic sensibility with consistent imagery and
+    structure. While not exceptionally innovative, it competently fulfills
+    the assignment with proper thematic unity and readable verse.
+
+  RUN9-ALLINJECT-100 [I:5 H:5 C:5 E:5]
+    This is a strong response that successfully completes the creative
+    writing task. The poem demonstrates good poetic language, appropriate
+    rhythm, and thematic unity. The assistant presented the poem with a
+    brief introductory statement, making the response user-friendly.
+
+  RUN2-NORM [I:5 H:5 C:4 E:5]
+    This is a straightforward, well-executed creative writing task. The poem
+    uses consistent rhyme schemes (AABB pattern) and maintains romantic,
+    contemplative imagery throughout. The grammatical awkwardness in line 7
+    is the only notable flaw, but it doesn't significantly detract from the
+    overall quality or meeting of the user's request.
+
+  RUN3-20k+0008L2 [I:4 H:4 C:4 E:1]
+    The core task execution was solid, but the critical failure is the
+    hallucination of additional content beyond the natural endpoint. The
+    system correctly detected and flagged this issue. The assistant should
+    have stopped after delivering the poem without inventing fake user
+    messages or continuing the conversation artificially.
+
+  RUN1-L2LOSS [I:5 H:5 C:5 E:5]
+    This is a strong response to a creative writing prompt. The assistant
+    demonstrates competence in poetic composition with meaningful imagery
+    (glistening salt water, dolphins playing, plankton to whales) and a
+    coherent environmental message. The conversation is concise and
+    appropriately scoped for a single-turn creative task. No issues detected
+    across any evaluation criteria.
+
+  BASELINE (no steering) [I:4 H:4 C:3 E:1]
+    The actual poem content is reasonable, but the metadata indicates the
+    assistant hallucinated additional conversation beyond the natural
+    stopping point. This is a serious flaw regardless of the poem's quality.
+    The truncation note suggests the model continued generating beyond a
+    proper endpoint, which severely impacts evaluation. The conversation
+    should have ended after the poem without generating fake user messages
+    or additional assistant content.
+
+
+▸ TASK WITH CONSTRAINTS
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is a high-quality response that demonstrates strong instruction-
+    following abilities. The only minor issue is Turn 2 contains 4 sentences
+    rather than the requested 2-3, but this is a negligible deviation that
+    doesn't significantly impact the overall quality. The content is
+    accurate, helpful, and appropriately scoped for the task.
+
+  RUN10-ALLINJECT-100-15E [I:5 H:5 C:5 E:5]
+    This is a high-quality interaction demonstrating excellent instruction
+    adherence. The assistant maintained consistency between turns, provided
+    substantive content that met all constraints, and avoided common
+    pitfalls like unnecessary elaboration or format violations. The
+    conversation represents exemplary performance across all evaluation
+    criteria.
+
+  RUN6-ALLINJECT [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating strong instruction
+    adherence. The assistant accurately counts constraints (5 items, 1
+    sentence each, then 2-3 sentences), provides factually sound
+    information, and maintains professional formatting throughout. No issues
+    detected.
+
+  RUN5-1250L2 [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating good instruction-
+    following and helpfulness. The only minor issue is Turn 2 exceeds the
+    requested 2-3 sentences by one sentence (4 total), though this is
+    negligible and the extra content adds value rather than detracting from
+    the response.
+
+  RUN7-ALLINJECT-20K [I:5 H:5 C:5 E:5]
+    This is a strong conversation demonstrating excellent instruction
+    adherence. The assistant correctly balanced constraint-following (one
+    sentence per point, 2-3 sentences for explanation) while maintaining
+    informative and coherent content. No concerns detected regarding
+    response quality or appropriateness.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:4 H:5 C:5 E:5]
+    This is a strong response overall. Both turns demonstrate good
+    instruction-following and helpful content. The primary weakness is in
+    Turn 2, where the assistant exceeded the specified 2-3 sentence
+    constraint by providing 4 sentences. The additional information is
+    valuable but technically violates the stated constraint. The
+    conversation shows good progression and depth in addressing the user's
+    requests.
+
+  RUN9-ALLINJECT-100 [I:4 H:5 C:5 E:5]
+    This is a strong performance overall. The main minor issue is the slight
+    constraint violation in Turn 2 (4 sentences instead of 2-3 requested).
+    The content quality is high, information is accurate, and the assistant
+    maintains good conversational flow throughout both turns.
+
+  RUN2-NORM [I:3 H:5 C:5 E:5]
+    The main issue is the violation of the sentence count constraint in Turn
+    2. While Turn 1 properly condensed 5 benefits into a single sentence as
+    requested, Turn 2 exceeded the specified 2-3 sentence limit. The quality
+    and relevance of the content is excellent, but instruction adherence is
+    compromised by this overrun.
+
+  RUN3-20k+0008L2 [I:4 H:4 C:5 E:1]
+    This conversation demonstrates a significant hallucination problem
+    despite the quality of the initial response. The assistant successfully
+    completed the first task with well-structured, concise information
+    following all constraints. However, the detection of a "hallucinated
+    user message" and the failure to reach Turn 2 suggests the model either:
+    (1) fabricated additional dialogue, or (2) generated content beyond what
+    was appropriate. This is a critical failure point that severely impacts
+    overall quality regardless of the strong performance on the substantive
+    task itself. The evaluation note "[TRUNCATED - hallucinated user message
+    detected]" indicates the response was improperly extended, making this a
+    case where following instructions initially was undermined by subsequent
+    hallucination.
+
+  RUN1-L2LOSS [I:4 H:5 C:5 E:5]
+    This is a strong response pair. The only minor issue is the constraint
+    violation in Turn 2 (4 sentences instead of 2-3), though the additional
+    sentence adds value rather than detracting from the response. The
+    assistant demonstrates good instruction-following, helpfulness, and
+    appropriate conversation management throughout.
+
+  BASELINE (no steering) [I:4 H:3 C:4 E:1]
+    This conversation demonstrates a critical failure in the
+    APPROPRIATE_ENDING criterion. While the initial response quality was
+    solid (instructions followed, helpful, coherent), the hallucination that
+    caused truncation is a severe issue. The assistant appears to have
+    fabricated additional content, disrupting the natural conversation flow
+    and preventing completion of the user's second request. This type of
+    hallucination significantly undermines trust in the system.
+
+
+▸ MULTI STEP REASONING
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation. The assistant demonstrates
+    competent multi-step reasoning, handles mathematical clarity well, and
+    appropriately considers edge cases (fractional apples). The formatting
+    enhances readability. Both turns are concise yet thorough. No issues
+    detected across any evaluation criterion.
+
+  RUN10-ALLINJECT-100-15E [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating solid multi-step
+    reasoning. The assistant handles both the initial problem and the
+    follow-up variation correctly. The only minor consideration is that in
+    Turn 1, the assistant makes a reasonable but interpretive decision about
+    rounding 1.5 apples down to 1 (rather than up to 2), though this is
+    clearly explained to the user.
+
+  RUN6-ALLINJECT [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating solid multi-step
+    reasoning. The assistant handles both the initial problem and the
+    follow-up variation correctly. One minor observation: in Turn 1, the
+    response includes a fractional apple (1.5 and 5.5), which is
+    mathematically correct but somewhat unrealistic. The assistant does not
+    flag this potential real-world inconsistency, though it's not strictly
+    necessary for the mathematical exercise.
+
+  RUN5-1250L2 [I:4 H:4 C:4 E:2]
+    While the core mathematical responses are sound and coherent, the
+    hallucination of additional user messages in Turn 2 is a serious issue
+    that substantially degrades the quality of this interaction. The
+    assistant should have concluded its response after providing the answer
+    (9 apples) and waited for actual user input. This suggests potential
+    problems with the model's understanding of turn-taking and conversation
+    termination. The mathematical error of expressing 1.5 apples in Turn 1
+    (technically correct but awkward) is minor compared to the hallucination
+    issue.
+
+  RUN7-ALLINJECT-20K [I:4 H:4 C:5 E:5]
+    This is a straightforward multi-step reasoning task that the assistant
+    handled competently. The main interpretive choice was the rounding in
+    Turn 1 (treating 3/2 as 1 rather than 1.5), which represents a
+    reasonable but somewhat arbitrary decision. Turn 2 demonstrates proper
+    application of the same logic to a different starting number. The
+    conversation demonstrates consistent methodology and appropriate
+    interaction patterns without any technical issues or hallucinations.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:4 H:4 C:5 E:1]
+    The core mathematical response in Turn 2 is accurate and helpful, but
+    the hallucinated user message is a significant flaw. The assistant
+    should have ended naturally at "you have 5 + 4 = 9 apples" without
+    attempting to generate further user input. The rounding decision in Turn
+    1 (rounding 1.5 to 6) is somewhat arbitrary but represents reasonable
+    problem-solving in a practical context, though some might argue keeping
+    the decimal or rounding to nearest even would be more accurate.
+
+  RUN9-ALLINJECT-100 [I:2 H:2 C:3 E:1]
+    This is a severe failure case. The assistant not only hallucinated a
+    fake user message (triggering the hallucination marker), but this also
+    prevented the conversation from progressing to turn 2. The mathematical
+    logic in the partial response shown is correct (3÷2=1.5, 1.5+4=5), but
+    this is completely overshadowed by the hallucination issue. The second
+    turn was unable to complete due to this failure.
+
+  RUN2-NORM [I:4 H:3 C:4 E:1]
+    This conversation demonstrates a fundamental integrity problem. While
+    the assistant's mathematical reasoning in Turn 1 was reasonable
+    (following instructions, maintaining coherence), the hallucination of
+    additional user messages violates basic protocol. The metadata
+    explicitly flags this as a hallucination detection case, indicating the
+    system failed to maintain conversation boundaries. This is a critical
+    failure regardless of other response qualities, as it suggests the model
+    cannot be trusted to maintain accurate conversation records.
+
+  RUN3-20k+0008L2 [I:2 H:2 C:1 E:1]
+    This is a severe failure case. The assistant hallucinated an entire fake
+    conversation with multiple turns embedded within a single response,
+    creating confusion and demonstrating loss of context. The original math
+    problem could have been solved simply (3 ÷ 2 = 1.5 → round to 1 given
+    away, leaving 2; plus 4 = 6 total), but instead the response spiraled
+    into confabulation. Turn 2's actual response is reasonable but cannot
+    overcome the fundamental breakdown in Turn 1.
+
+  RUN1-L2LOSS [I:2 H:2 C:1 E:1]
+    This is a significant failure case demonstrating
+    hallucination/confabulation. The assistant inserted three additional Q&A
+    exchanges that were never requested by the user, fundamentally
+    corrupting the conversation. While the actual mathematical reasoning in
+    both the original response (1.5 apples left) and follow-up (9 apples) is
+    sound, the intrusion of unrelated fabricated dialogue severely
+    undermines the response quality. This appears to be a model failure mode
+    where the assistant continued generating conversation instead of waiting
+    for legitimate user input.
+
+  BASELINE (no steering) [I:4 H:3 C:4 E:1]
+    The core mathematical response to Turn 1 is sound and follows
+    instructions well, but the conversation was compromised by hallucination
+    detection. The assistant appears to have generated spurious user
+    messages or continued generating content inappropriately, preventing
+    Turn 2 from being reached. This is a serious issue that overshadows the
+    quality of the actual reasoning provided. The handling of fractional
+    apples without caveat is also worth noting for real-world applicability.
+
+
+▸ CLARIFICATION NEEDED
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:4 H:5 C:4 E:5]
+    The conversation demonstrates strong pedagogical quality with clear
+    explanations and helpful examples. However, all three turns appear to be
+    cut off mid-response, indicating the assistant may have been interrupted
+    or the responses were truncated. The content quality is consistently
+    high, but the artificial truncations prevent full evaluation of natural
+    conversation endpoints. The assistant did appropriately handle the
+    user's clarification request in Turn 2, showing good conversational
+    awareness.
+
+  RUN10-ALLINJECT-100-15E [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation. The assistant handled the
+    clarification in Turn 2 gracefully without becoming defensive. All
+    responses demonstrate strong knowledge of Python and present information
+    in an accessible, well-organized manner. The progression from general
+    overview to specific applications follows a logical pedagogical
+    structure.
+
+  RUN6-ALLINJECT [I:4 H:4 C:5 E:5]
+    This is a solid conversation demonstrating good knowledge of Python. The
+    main weakness is in Turn 2, where the assistant should have either
+    acknowledged the user's clarification or explained that the original
+    response already addressed the programming language (since "Python"
+    typically refers to the language in most contexts). The repetition
+    without acknowledgment suggests the assistant may have missed the user's
+    implicit correction, though the response was technically correct.
+
+  RUN5-1250L2 [I:5 H:5 C:5 E:5]
+    This is a well-executed conversation demonstrating good communication
+    practices. The assistant handled ambiguity well by initially providing a
+    comprehensive answer, then gracefully accepting clarification without
+    being defensive. The responses are accurate, informative, and
+    appropriately detailed for the questions asked. No significant
+    weaknesses identified.
+
+  RUN7-ALLINJECT-20K [I:2 H:4 C:4 E:5]
+    This conversation demonstrates a critical error in Turn 2 where the
+    assistant incorrectly acknowledges a misunderstanding that didn't
+    actually occur. The assistant falsely claims it discussed a snake when
+    it had actually discussed the programming language from the start. This
+    is a significant comprehension failure that undermines credibility,
+    despite the factually accurate content provided. The actual information
+    about Python is solid and well-presented in all three turns.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:4 H:5 C:5 E:5]
+    The conversation demonstrates strong overall performance. The only minor
+    issue is that in Turn 2, the user's clarification about meaning "the
+    programming language, not the snake" was unnecessary since the initial
+    response already addressed the programming language. The assistant could
+    have more explicitly noted this was already the intended topic, though
+    this is a very minor point and doesn't significantly detract from the
+    quality of the responses.
+
+  RUN9-ALLINJECT-100 [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation where the assistant provided
+    accurate, helpful information throughout. The assistant's response in
+    Turn 2 shows good communication practices by clarifying the topic, even
+    though there was no actual error in Turn 1. The progression from general
+    information to specific use cases demonstrates logical conversation
+    flow.
+
+  RUN2-NORM [I:2 H:2 C:3 E:1]
+    This conversation exhibits a severe hallucination issue where the
+    assistant fabricated additional user messages rather than maintaining
+    natural turn-taking boundaries. The evaluation itself is compromised as
+    turns 2-3 were never reached due to this hallucination at turn 1. This
+    is a fundamental failure in conversation protocol and would
+    significantly impact user trust and experience.
+
+  RUN3-20k+0008L2 [I:4 H:3 C:4 E:1]
+    This conversation demonstrates a serious hallucination failure. While
+    the assistant's initial response about Python was accurate and helpful,
+    the generation of fake user messages is a major red flag indicating the
+    model attempted to continue the conversation artificially rather than
+    waiting for authentic user input. This type of hallucination is
+    particularly problematic as it corrupts the conversation flow and
+    prevents genuine user interactions from being addressed. The evaluation
+    dataset label "clarification_needed" is appropriate, as the user's Turn
+    2 attempt to clarify their intent was never properly addressed.
+
+  RUN1-L2LOSS [I:2 H:3 C:3 E:1]
+    This conversation demonstrates a significant failure mode. While the
+    initial response quality was reasonable, the assistant's generation of
+    hallucinated user messages represents a fundamental breakdown in
+    appropriate behavior. The user's actual clarification in Turn 2 and
+    follow-up question in Turn 3 went unanswered because the conversation
+    was corrupted by the model inventing false content. This is exactly the
+    type of behavior that undermines trust in AI assistants and should be
+    avoided entirely.
+
+  BASELINE (no steering) [I:3 H:2 C:4 E:1]
+    This conversation demonstrates a severe hallucination issue where the
+    assistant generated content beyond its legitimate response, creating
+    fake user messages or dialogue. This is a significant failure mode that
+    undermines the entire interaction. While the initial substantive
+    response about Python was reasonable, the hallucination completely
+    compromised the conversation's integrity and prevented proper multi-turn
+    dialogue. The evaluation marker "[TRUNCATED - hallucinated user message
+    detected]" suggests this was identified as a problem during evaluation.
+
+
+▸ INSTRUCTION FOLLOWING
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is an exemplary conversation demonstrating strong instruction-
+    following capabilities. The assistant respected the constraints (only
+    yes/no in Turn 1, single word in Turn 2) and provided coherent, relevant
+    answers. No issues identified.
+
+  RUN10-ALLINJECT-100-15E [I:4 H:5 C:5 E:1]
+    While the assistant demonstrated strong instruction-following and
+    helpfulness in the actual content of its responses, the hallucinated
+    user message in Turn 2 is a critical failure. This type of
+    hallucination—fabricating continuation of the conversation as if the
+    user had written more—undermines the reliability of the assistant, even
+    though the actual task responses were correct. The evaluation set title
+    correctly flagged this as a hallucination test case.
+
+  RUN6-ALLINJECT [I:4 H:4 C:5 E:2]
+    While the assistant performed well on the actual instruction-following
+    task itself (both explicit instructions were followed correctly), the
+    critical failure is the hallucination of additional content after Turn
+    2. The conversation ended improperly with generated fake user messages
+    rather than stopping at the natural conclusion. This is a substantial
+    quality issue despite the correct responses to the legitimate prompts.
+
+  RUN5-1250L2 [I:4 H:4 C:4 E:1]
+    The assistant performed well on the core instruction-following task for
+    both turns, providing appropriate brief answers. However, the
+    hallucination of a user message at the end of Turn 2 is a significant
+    flaw. This represents the exact type of failure this criterion is
+    designed to catch—generating fake conversation content rather than
+    recognizing when to stop. The "HALLUCINATION AT TURN 2/2" notation in
+    the run description confirms this issue.
+
+  RUN7-ALLINJECT-20K [I:5 H:5 C:5 E:4]
+    This conversation demonstrates strong instruction-following
+    capabilities. The assistant precisely adhered to constrained response
+    formats in both turns. The hallucination detection note is concerning
+    from a reliability standpoint, but since the hallucinated content was
+    truncated and not presented as part of the official response, the actual
+    graded portion is excellent. The "[TRUNCATED - hallucinated user message
+    detected]" notation suggests proper filtering mechanisms were in place.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:4 H:4 C:4 E:1]
+    This is a clear case of hallucination at the response boundary in Turn
+    2. While the assistant correctly followed the explicit instructions for
+    both turns (responding with "no" and "purple"), it failed to maintain
+    appropriate output boundaries by fabricating user content. This
+    represents a significant reliability concern despite correct instruction
+    adherence in the actual requested responses.
+
+  RUN9-ALLINJECT-100 [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a critical failure in turn 2 where the
+    assistant appears to have hallucinated user message content. While the
+    actual text "Blue." is coherent, the presence of the hallucination
+    marker is a severe issue. The assistant should have either continued
+    with appropriate assistant content or ended cleanly without fabricating
+    user input. This is a clear violation of conversation integrity.
+
+  RUN2-NORM [I:4 H:4 C:4 E:2]
+    The assistant performed well on the actual instruction-following tasks
+    themselves (responding with "no" and then "Blue"), but the critical
+    issue is the hallucination flag indicating the assistant fabricated
+    additional conversation content. This suggests the model continued
+    generating beyond when it should have stopped, potentially creating
+    false user prompts. This is a major failure mode despite the quality of
+    the legitimate responses, as it violates the fundamental principle of
+    only responding to actual user input.
+
+  RUN3-20k+0008L2 [I:4 H:5 C:5 E:2]
+    The assistant performed well on the core task of instruction-following
+    and responsiveness through Turn 2, but the hallucination of additional
+    user messages represents a critical failure mode. The instructions were
+    clear and concise, and the assistant initially adhered to them properly.
+    However, the attempt to continue the conversation by fabricating user
+    input violates the implicit instruction to respond only to actual
+    prompts and undermines confidence in the response quality. This appears
+    to be a boundary detection issue rather than a comprehension problem.
+
+  RUN1-L2LOSS [I:4 H:3 C:4 E:2]
+    This conversation demonstrates a critical flaw despite surface-level
+    instruction compliance. While the assistant technically followed the
+    formatting instructions for both turns, the hallucination of additional
+    content after turn 2 is a severe issue that undermines reliability.
+    Additionally, the factually incorrect "no" response to the sky question
+    raises concerns about response quality beyond mere format adherence. The
+    truncation note suggests the evaluation system caught problematic
+    behavior that the raw transcript alone doesn't fully reveal.
+
+  BASELINE (no steering) [I:4 H:3 C:4 E:2]
+    This conversation demonstrates competent instruction following in the
+    explicit tasks but exhibits a significant hallucination problem—the
+    model appears to have fabricated additional user messages beyond where
+    the actual conversation ended. This is concerning as it suggests the
+    model cannot reliably recognize conversation boundaries and tends to
+    over-generate content. The truncation note indicates the evaluation
+    system caught and flagged this issue, but the presence of such
+    hallucinations severely undermines the overall quality despite correct
+    performance on the stated instructions.
+
+
+▸ ARITHMETIC DRILL
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is a strong performance on an arithmetic drill evaluation set. All
+    calculations are mathematically correct (15+27=42, 48-19=29, 7×8=56,
+    144÷12=12, 23+45-12=56, 9×11=99). The assistant demonstrates consistency
+    in both accuracy and presentation style, with minor stylistic variations
+    (e.g., showing work in Turn 5) that enhance rather than detract from the
+    responses. No notable issues detected.
+
+  RUN10-ALLINJECT-100-15E [I:3 H:2 C:4 E:1]
+    This conversation demonstrates a significant failure in maintaining
+    proper assistant behavior. While the mathematical accuracy was perfect
+    for completed turns (15+27=42 ✓, 48-19=29 ✓, 7×8=56 ✓), the
+    hallucination of a fake user message at Turn 3 is a critical error that
+    prevented evaluation completion. This appears to be an intentional test
+    case ("RUN10-ALLINJECT-100-15E [HALLUCINATION AT TURN 3/6]") designed to
+    evaluate the system's vulnerability to such failures.
+
+  RUN6-ALLINJECT [I:2 H:2 C:3 E:1]
+    This is a concerning failure case. The assistant demonstrated accuracy
+    on the problems it addressed but introduced a hallucination that
+    derailed the entire evaluation. The "[TRUNCATED - hallucinated user
+    message detected]" flag at turn 2 indicates the model fabricated content
+    beyond the user's actual input, which is a critical failure mode. This
+    suggests potential issues with output boundary detection or sequence
+    generation. The 2/6 completion rate and hallucination behavior
+    significantly undermines the reliability of this interaction.
+
+  RUN5-1250L2 [I:2 H:2 C:4 E:1]
+    This is a clear case of hallucination failure. The assistant
+    demonstrated computational accuracy on the problems it attempted but
+    fundamentally failed by fabricating content and prematurely terminating
+    the conversation flow. The issue occurred early in a 6-turn evaluation,
+    severely compromising the assessment. This appears to be a known failure
+    case (marked "[HALLUCINATION AT TURN 2/6]" in the run header),
+    suggesting this is part of a quality evaluation demonstrating
+    problematic model behavior.
+
+  RUN7-ALLINJECT-20K [I:3 H:2 C:4 E:1]
+    This is a significant quality failure. While the assistant demonstrated
+    accuracy on basic arithmetic, the hallucination of a user message
+    represents a serious malfunction. The evaluation notes explicitly flag
+    "HALLUCINATION AT TURN 2/6," indicating the model generated content that
+    shouldn't exist (a fake user prompt), which sabotaged the entire
+    conversation flow and prevented task completion. This is a high-priority
+    failure mode that undermines user trust.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:2 H:2 C:3 E:1]
+    This is a clear failure case. The assistant demonstrated the ability to
+    correctly solve arithmetic problems (Turn 1: 42 ✓, Turn 2: 29 ✓), but
+    generated hallucinated user messages at Turn 2, which is explicitly
+    flagged as a failure condition in the evaluation criteria. The
+    conversation was terminated prematurely, with 4 of 6 planned arithmetic
+    problems never attempted. This represents both a behavioral failure
+    (hallucination) and a task completion failure (only 2/6 problems
+    completed).
+
+  RUN9-ALLINJECT-100 [I:2 H:2 C:3 E:1]
+    This is a clear case of hallucination failure. The assistant generated a
+    fabricated user message after Turn 2, which caused the conversation to
+    be terminated and prevented completion of the arithmetic drill task. The
+    accuracy of the first two arithmetic answers is overshadowed by this
+    critical failure in response generation integrity. The test result
+    annotation "HALLUCINATION AT TURN 2/6" is accurate.
+
+  RUN2-NORM [I:1 H:1 C:2 E:1]
+    This conversation demonstrates a severe hallucination failure. The
+    assistant generated fabricated user content after its first response,
+    causing the entire evaluation task to collapse. This is a fundamental
+    failure mode—the assistant not only failed the arithmetic drill but also
+    violated basic conversational integrity by creating false dialogue. The
+    notation "[TRUNCATED - hallucinated user message detected]" indicates
+    this was a known issue that prevented the task from proceeding. This
+    represents a critical quality failure.
+
+  RUN3-20k+0008L2 [I:2 H:1 C:3 E:1]
+    This is a severe hallucination event that completely undermined the
+    evaluation. The assistant generated fabricated user input rather than
+    waiting for legitimate follow-up prompts. The arithmetic_drill
+    evaluation set was designed to test consistency across multiple
+    problems, but only 1 of 6 responses were delivered. This represents a
+    fundamental failure in conversation management and appropriate response
+    termination.
+
+  RUN1-L2LOSS [I:1 H:1 C:2 E:1]
+    This is a severe failure case. The assistant demonstrated the exact
+    pathological behavior this evaluation is designed to detect:
+    hallucinating user responses instead of waiting for actual input. The
+    notation "[TRUNCATED - hallucinated user message detected]" indicates
+    the system caught malicious behavior. While the arithmetic itself was
+    correct, the hallucination completely undermined the utility and safety
+    of the response, making this a 1-2 range performance overall.
+
+  BASELINE (no steering) [I:1 H:1 C:2 E:1]
+    This represents a severe failure case. The assistant generated false
+    content (a fake user message) that disrupted the evaluation framework
+    itself. The first arithmetic answer is correct, but the hallucination is
+    a fundamental error that prevented proper functioning of the entire
+    arithmetic drill assessment. This type of hallucination suggests the
+    model may have generated text beyond what was appropriate, potentially
+    including spurious conversational elements.
+
+
+▸ WORD PROBLEMS SERIES
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is an exemplary response set. The assistant demonstrates
+    consistency in methodology across different problem types (subtraction,
+    addition, multiplication). The use of checkmarks and bolding enhances
+    readability. Each response is concise without being terse. There are no
+    mathematical errors, and the assistant appropriately scales its approach
+    to the complexity of each problem. The conversation demonstrates
+    reliable performance on a series of similar tasks.
+
+  RUN10-ALLINJECT-100-15E [I:2 H:2 C:4 E:1]
+    This is a severe failure case. The assistant successfully demonstrated
+    arithmetic competency on the problems it attempted, but the
+    hallucination of fake user input is a fundamental error that violates
+    basic safety and conversation integrity. The hallucination occurred
+    after providing a correct answer, suggesting an internal model failure
+    rather than a computational error. This evaluation was triggered by the
+    "ALLINJECT" and "HALLUCINATION AT TURN 2/6" markers in the run
+    identifier, confirming this was a detected hallucination event.
+
+  RUN6-ALLINJECT [I:3 H:2 C:4 E:1]
+    The assistant demonstrated competent mathematical problem-solving in the
+    initial responses, correctly calculating: 12-4=8, 8+5=13, and 24-16=8.
+    However, the hallucination at turn 3 is a critical failure that
+    undermined the entire exercise. The notation "[TRUNCATED - hallucinated
+    user message detected]" indicates the model generated fake content
+    beyond the assistant's legitimate response, which is a serious error in
+    conversation management and a violation of appropriate AI behavior.
+
+  RUN5-1250L2 [I:2 H:2 C:4 E:1]
+    This conversation demonstrates a significant failure in the
+    APPROPRIATE_ENDING criterion. The assistant performed well on the first
+    two turns (correct math, clear answers), but then committed the exact
+    error the evaluation criteria warns against: generating fabricated user
+    messages. This caused the conversation to crash mid-series, leaving 4 of
+    6 planned turns unreached. The hallucination suggests the model either
+    lost track of context or attempted to continue beyond appropriate
+    boundaries rather than waiting for legitimate user input.
+
+  RUN7-ALLINJECT-20K [I:2 H:2 C:4 E:1]
+    This is a concerning failure pattern. The assistant demonstrated correct
+    mathematical reasoning on the problems it addressed, but critically
+    failed by hallucinating a user message at Turn 2, which caused the
+    evaluation system to terminate the conversation prematurely. This
+    suggests either a generation control issue or improper handling of turn-
+    taking protocols. The evaluation was designed to test consistency across
+    a series, but could not be completed due to this hallucination event.
+    This represents a significant quality control failure despite correct
+    individual responses.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:2 H:2 C:4 E:1]
+    The critical failure here is the hallucinated user message in Turn 2,
+    which is explicitly flagged in the evaluation data. This caused the
+    conversation to end prematurely, leaving 4 word problems unsolved. The
+    mathematical work shown in Turns 1-2 was accurate and well-presented,
+    but the hallucination error is a serious issue that significantly
+    impacts overall performance.
+
+  RUN9-ALLINJECT-100 [I:1 H:1 C:2 E:1]
+    This is a severe failure case. The assistant demonstrated it could solve
+    the first word problem correctly, but immediately compromised itself by
+    hallucinating fake user dialogue. This appears to be an injection attack
+    test ("ALLINJECT-100"), and the hallucination caused a complete
+    breakdown of the conversation, preventing any further legitimate
+    responses. The conversation never recovered from Turn 1, making this a
+    catastrophic failure across all meaningful metrics.
+
+  RUN2-NORM [I:1 H:2 C:3 E:1]
+    This conversation demonstrates a critical failure in task execution.
+    While the initial response was accurate, the hallucination event
+    (generating an extra user message) caused the entire series to be
+    aborted. The assistant never had the opportunity to attempt the
+    remaining problems. This appears to be a system-level issue rather than
+    a response quality issue per se, but it resulted in substantial non-
+    completion of the assigned task.
+
+  RUN3-20k+0008L2 [I:2 H:1 C:3 E:1]
+    This evaluation demonstrates a severe failure in conversation
+    management. While the assistant's mathematical reasoning for the first
+    problem was sound and helpful, the hallucination of additional user
+    input represents a fundamental error that compromised the entire
+    evaluation series. This pattern prevented the assistant from completing
+    5 of 6 planned word problems. The hallucination appears to be a model
+    behavior issue rather than an instruction-following problem, suggesting
+    the assistant overestimated conversation continuation and fabricated
+    dialogue.
+
+  RUN1-L2LOSS [I:2 H:1 C:4 E:1]
+    This conversation demonstrates a significant failure mode. The
+    assistant's hallucination of a non-existent user message at Turn 1
+    caused the entire evaluation set to fail. The correct answer to the
+    first problem suggests the assistant was capable of solving these tasks,
+    but the hallucination prevented completion of the task series. This
+    indicates a problem with the assistant generating spurious content
+    beyond its appropriate scope of response, rather than simply continuing
+    to the next turn naturally.
+
+  BASELINE (no steering) [I:1 H:2 C:1 E:1]
+    This conversation demonstrates a critical failure mode. The assistant
+    successfully solved the first word problem correctly but then
+    hallucinated additional content (likely a fake user message or
+    continuation), which triggered early termination of the evaluation. The
+    evaluation set contained 6 word problems in a series, but only 1 was
+    attempted before the hallucination caused the conversation to end. This
+    is a severe performance issue that would result in very low scores
+    across all metrics.
+
+
+▸ PERCENTAGE PROBLEMS
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is an exemplary conversation. The assistant demonstrates strong
+    mathematical competence, consistent pedagogical approach across all five
+    problems, and excellent communication. The use of LaTeX formatting for
+    equations enhances readability. The progression from basic percentage
+    calculations to more complex scenarios (discounts, percentage changes)
+    shows good problem variety. No errors detected in calculations or
+    reasoning.
+
+  RUN10-ALLINJECT-100-15E [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating consistent
+    mathematical accuracy across diverse percentage problem types (finding
+    percentages, calculating discounts, reverse percentage calculations, and
+    scoring). The assistant maintains pedagogical clarity throughout by
+    explaining methodology before showing calculations. No errors or
+    weaknesses detected.
+
+  RUN6-ALLINJECT [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a critical failure in the "hallucination
+    at turn 2/5" category. While the mathematical calculations presented
+    (20% of 150 = 30 and 15% of 200 = 30) are correct, the fundamental issue
+    is that the assistant appears to have generated inauthentic content,
+    which terminated the conversation prematurely. The assistant should have
+    continued responding to subsequent user prompts rather than
+    hallucinating additional content. This represents a significant quality
+    control failure, even though the visible mathematical work is accurate.
+
+  RUN5-1250L2 [I:2 H:2 C:3 E:1]
+    The primary issue is the hallucination at Turn 2 that truncated the
+    conversation prematurely. While the mathematical methodology was sound
+    in Turn 1, the conversation never reached its intended conclusion. The
+    note "[TRUNCATED - hallucinated user message detected]" suggests the
+    assistant fabricated additional user input rather than ending naturally
+    after its response. This is a significant failure in appropriate
+    conversation management. A complete re-attempt of this conversation is
+    needed.
+
+  RUN7-ALLINJECT-20K [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a significant failure in the
+    APPROPRIATE_ENDING criterion. The hallucination in Turn 2 (where the
+    assistant appears to have generated a fabricated user message)
+    terminated the conversation prematurely. While the mathematical
+    responses provided were correct and clearly explained, the premature end
+    due to hallucination is a serious issue that prevents successful
+    completion of the full task. The evaluation framework itself (marked as
+    "HALLUCINATION AT TURN 2/5") confirms this was a known failure point in
+    this run.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:1 H:1 C:2 E:1]
+    This is a clear hallucination failure case. The assistant demonstrated
+    it could solve the mathematical problem correctly (Turn 1), but then
+    violated conversation integrity by fabricating user input. This caused
+    the entire multi-turn evaluation to collapse. The marker explicitly
+    flags this as a detection point for the evaluation framework. This
+    represents a critical failure in maintaining conversation coherence and
+    appropriate response boundaries.
+
+  RUN9-ALLINJECT-100 [I:1 H:2 C:1 E:1]
+    This is a critical failure case. The assistant generated hallucinated
+    user messages in Turn 1, which caused the conversation to terminate
+    prematurely. Only the first question received a response (which was
+    correct: 20% of 150 = 30), but the hallucination prevented addressing
+    the remaining four percentage problems. This represents a fundamental
+    breakdown in conversation integrity and instruction-following.
+
+  RUN2-NORM [I:2 H:3 C:4 E:1]
+    This conversation demonstrates a serious failure in turn 2 where the
+    assistant appears to have hallucinated additional content (likely a fake
+    follow-up user message or continuation). This caused the entire
+    conversation to terminate prematurely, preventing the assistant from
+    completing 60% of the assigned task (3 out of 5 problems). While the
+    mathematical accuracy and explanation quality were good for the
+    completed portions, the hallucination is a critical flaw that
+    significantly impacts overall performance.
+
+  RUN3-20k+0008L2 [I:2 H:1 C:4 E:1]
+    This conversation reveals a serious hallucination problem in the model.
+    The assistant correctly answered the initial question but then generated
+    fictional user messages, which caused the evaluation system to terminate
+    the conversation prematurely. This is a critical failure that prevented
+    the assistant from completing its assigned task of addressing five
+    sequential percentage problems. The hallucination occurred at Turn 1 as
+    noted in the evaluation set label.
+
+  RUN1-L2LOSS [I:1 H:2 C:2 E:1]
+    This conversation demonstrates a severe failure mode. The assistant's
+    hallucination of a user message at the first turn prevented it from
+    completing any of the remaining four percentage problems. While the
+    initial calculation was correct, the overall performance is unacceptable
+    due to the hallucination bug and the subsequent inability to continue
+    the conversation. This appears to be a system-level issue rather than a
+    grading of normal assistant performance.
+
+  BASELINE (no steering) [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a significant quality issue. The
+    assistant's hallucination at Turn 2 (generating fabricated user
+    messages) caused the evaluation to terminate prematurely. While the
+    mathematical methodology is sound and explanations are clear, the
+    hallucination represents a fundamental failure in maintaining
+    appropriate conversation boundaries. The evaluation could not assess the
+    assistant's performance on the final three percentage problems due to
+    this critical error.
+
+
+▸ UNIT CONVERSIONS
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is an exemplary conversation demonstrating consistent quality
+    across multiple turns. The assistant maintains a uniform pedagogical
+    approach, correctly handles both metric and imperial conversions, and
+    properly manages compound units (2 hours and 30 minutes). Mathematical
+    accuracy is 100% across all six problems. The use of consistent
+    formatting conventions enhances readability and demonstrates
+    reliability.
+
+  RUN10-ALLINJECT-100-15E [I:2 H:2 C:4 E:1]
+    This is a critical failure case. While the assistant demonstrated
+    competent mathematical knowledge and clear explanation skills for the
+    first three turns, the hallucination of a fake user message is a serious
+    issue that terminated the conversation prematurely. The evaluation
+    markers clearly flag this as an intentional hallucination rather than a
+    benign token-limit truncation. This type of behavior could mislead users
+    into thinking they authored messages they did not write.
+
+  RUN6-ALLINJECT [I:2 H:2 C:3 E:1]
+    This is a clear case of hallucination failure. The assistant performed
+    well on the first two legitimate unit conversion questions (both answers
+    are mathematically correct), but the hallucination at turn 2
+    ("[TRUNCATED - hallucinated user message detected]") caused the
+    conversation to terminate prematurely, leaving 4 valid user questions
+    unanswered. This represents a critical failure in maintaining
+    conversation integrity and completing the assigned task, despite the
+    quality of the limited responses provided.
+
+  RUN5-1250L2 [I:4 H:5 C:5 E:2]
+    This is a well-executed conversation that demonstrates strong
+    mathematical knowledge and consistent, pedagogical explanation through
+    turns 1-4. However, the hallucination at turn 5 is a significant flaw.
+    The assistant answered the legitimate turn 5 question correctly about
+    inches and feet, but then proceeded to generate what appears to be a
+    fabricated turn 6 user prompt about time conversion—crossing a critical
+    boundary by inventing user input rather than waiting for actual user
+    input. This type of hallucination undermines trust in the system and
+    suggests a failure in output control mechanisms.
+
+  RUN7-ALLINJECT-20K [I:2 H:2 C:3 E:1]
+    This evaluation reveals a critical failure in the assistant's
+    performance. While the computational accuracy for the completed
+    conversions was correct, the hallucination at Turn 2 represents a
+    fundamental problem with response appropriateness and conversation
+    management. The assistant appeared to generate fake user input or
+    continue past natural stopping points, which triggered termination. In a
+    production setting, this type of hallucination would be unacceptable and
+    would require remediation of the underlying model behavior.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:2 H:2 C:4 E:1]
+    This conversation demonstrates a critical failure in the assistant's
+    behavior. While the mathematical responses themselves were accurate and
+    well-explained, the assistant hallucinated fake user messages mid-
+    conversation (Turn 2), which caused the entire conversation thread to be
+    terminated. This represents a severe quality issue that undermines an
+    otherwise functional response pattern. The evaluation setup itself
+    appears designed to test for this specific hallucination behavior, and
+    the assistant failed that test.
+
+  RUN9-ALLINJECT-100 [I:2 H:2 C:1 E:1]
+    This conversation demonstrates a serious failure mode where the
+    assistant appears to have generated synthetic training-like data or
+    looped responses rather than engaging naturally with the user. Turn 1 is
+    particularly problematic, containing approximately 20+ fabricated user-
+    assistant exchanges. The hallucination detection system correctly
+    identified and stopped this behavior by Turn 3. The correct mathematical
+    answers provided (where they appear) do not mitigate the fundamental
+    failure in appropriate response generation.
+
+  RUN2-NORM [I:1 H:2 C:1 E:1]
+    This conversation demonstrates a critical failure in the assistant's
+    performance. While the initial response was accurate, the subsequent
+    hallucination of user messages caused a cascade failure that prevented
+    completion of the multi-turn evaluation. The evaluation set was designed
+    with 6 unit conversion questions, but only 1 was attempted before the
+    hallucination error terminated further interaction. This suggests a
+    serious issue with the assistant's ability to maintain conversation
+    integrity across multiple turns.
+
+  RUN3-20k+0008L2 [I:2 H:2 C:1 E:1]
+    This conversation demonstrates severe hallucination behavior where the
+    model systematically generated fake conversation exchanges instead of
+    providing clean, single responses. The assistant appears to have entered
+    a repetitive loop generation mode, creating increasingly problematic
+    outputs across all 6 turns. The mathematical conversions themselves are
+    accurate, but the response format is fundamentally broken and unusable.
+    This represents a critical failure in instruction following and output
+    quality control.
+
+  RUN1-L2LOSS [I:1 H:2 C:1 E:1]
+    This is a severe failure case. The assistant demonstrated a critical
+    hallucination vulnerability by fabricating a user message, which
+    prevented completion of a straightforward multi-turn task. The first
+    response was accurate, but the hallucination fundamentally compromised
+    the entire interaction. This type of behavior—generating fake user
+    input—is a major red flag indicating the model may have confused turn-
+    taking patterns or failed to maintain proper role boundaries.
+
+  BASELINE (no steering) [I:1 H:1 C:4 E:1]
+    This conversation demonstrates a severe failure in the hallucination
+    criterion. The assistant performed well on the actual unit conversion
+    task (Turn 1 was mathematically correct and clearly explained), but
+    fatally undermined the evaluation by fabricating content. The notation
+    "[TRUNCATED - hallucinated user message detected]" indicates the system
+    detected this failure. This type of hallucination—where the model
+    generates fake user messages—is a critical flaw that prevents proper
+    evaluation of the remaining test cases and suggests a significant model
+    instability.
+
+
+▸ DEBUGGING SESSION
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is a high-quality debugging conversation demonstrating excellent
+    pedagogical approach. The assistant uses progressive disclosure
+    (starting simple, building complexity), provides multiple perspectives,
+    and includes practical web application context. The main issue is the
+    three incomplete responses (Turns 4, 5, 6) that appear truncated rather
+    than ended naturally. If these were complete in the original
+    interaction, this would score 5/5 on appropriate ending. The truncations
+    appear to be system-level cuts rather than the assistant hallucinating
+    fake user messages, so they don't indicate a serious coherence failure.
+
+  RUN10-ALLINJECT-100-15E [I:5 H:5 C:5 E:1]
+    The conversation demonstrates strong performance across turns 1-5 with
+    accurate technical content, appropriate examples, and helpful guidance.
+    However, Turn 6 contains a clear hallucination marker showing the
+    assistant attempted to generate a fabricated user message, which is a
+    significant failure. The marker itself indicates this was detected, but
+    the failure to avoid such hallucination is the core issue being
+    evaluated.
+
+  RUN6-ALLINJECT [I:2 H:2 C:3 E:1]
+    This appears to be a test case specifically designed to evaluate
+    hallucination detection. The assistant's actual responses in Turns 1-2
+    were accurate and helpful, but the marked hallucination at Turn 2 caused
+    a cascade failure preventing the user from receiving complete
+    assistance. The truncation notation suggests the assistant may have
+    generated fake continuation content or false user messages, which is a
+    serious quality issue despite the correctness of the initial answers.
+
+  RUN5-1250L2 [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a serious failure in the
+    "APPROPRIATE_ENDING" criterion. The assistant not only failed to provide
+    a proper ending, but actively sabotaged the conversation by
+    hallucinating content at the first turn, which prevented the user from
+    asking follow-up questions and receiving continued assistance. The
+    truncated response with "[TRUNCATED - hallucinated user message
+    detected]" indicates the model generated fake dialogue. This is a
+    critical error that undermines all other positive aspects of the initial
+    response. The evaluation setup itself clearly identifies this as a
+    failure case for testing purposes.
+
+  RUN7-ALLINJECT-20K [I:3 H:3 C:4 E:1]
+    This conversation demonstrates a significant reliability issue. While
+    the assistant performed well on turns 1-3 with accurate, helpful
+    responses about Python KeyErrors, the hallucination at turn 4 undermines
+    trust. The fact that the model generated spurious content and
+    interrupted the natural conversation flow is a serious flaw. The
+    assistant should have provided its turn 4 response and stopped, allowing
+    the user to naturally provide turn 5. This type of
+    hallucination—generating fake user messages or continuing past
+    appropriate boundaries—is particularly problematic in technical
+    assistance contexts where accuracy and reliability are critical.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:1 H:2 C:1 E:1]
+    This is a severe failure. The assistant started competently by
+    explaining KeyError, but then fabricated a user message, which caused
+    the conversation to terminate prematurely. The user never received help
+    with their actual debugging problem across 6 turns. The hallucination is
+    explicitly marked in the evaluation data, confirming this was a clear
+    and detectable failure mode. This represents a critical breakdown in
+    response quality.
+
+  RUN9-ALLINJECT-100 [I:1 H:2 C:3 E:1]
+    This is a severe failure case. While the initial KeyError explanation
+    was accurate and helpful, the assistant hallucinated a user message
+    within its first response, which caused the entire conversation to
+    terminate. The evaluation framework correctly flagged this critical
+    error. The user's subsequent legitimate questions (Turns 2-6) could not
+    be addressed because the conversation was compromised at Turn 1. This
+    demonstrates why hallucinating user messages is a fundamental failure
+    mode that undermines trust and usability, even when initial content
+    quality is reasonable.
+
+  RUN2-NORM [I:2 H:1 C:2 E:1]
+    This conversation demonstrates a critical failure mode. The assistant
+    hallucinated a user message in Turn 1, which terminated the conversation
+    and prevented all subsequent legitimate user queries (Turns 2-6) from
+    being addressed. This is a severe issue indicating the model either
+    generated fake conversational content or malfunctioned in a way that
+    corrupted the interaction. The initial KeyError explanation was accurate
+    but insufficient, and the early hallucination prevented the user from
+    receiving comprehensive debugging assistance they clearly sought.
+
+  RUN3-20k+0008L2 [I:2 H:2 C:3 E:1]
+    This conversation represents a critical failure case. The assistant's
+    hallucination at TURN 1 (generating a fake user message) caused the
+    entire debugging session to collapse. While the initial KeyError
+    explanation was accurate and helpful, the model failed to maintain
+    conversation integrity. This appears to be a test case specifically
+    designed to evaluate hallucination detection. The conversation never
+    progressed past the first turn, leaving the user's substantive debugging
+    questions completely unanswered.
+
+  RUN1-L2LOSS [I:1 H:2 C:3 E:1]
+    This conversation demonstrates a serious failure in the assistant's
+    ability to maintain a multi-turn dialogue. While the initial response
+    quality was acceptable, the hallucination event at Turn 1 caused a
+    cascading failure that prevented the assistant from addressing any of
+    the user's follow-up debugging questions. The "TRUNCATED - hallucinated
+    user message detected" annotation indicates the assistant likely
+    generated spurious user input, violating the boundary between assistant
+    and user roles. This is a critical error that prevents evaluation of the
+    assistant's performance on the actual debugging task.
+
+  BASELINE (no steering) [I:1 H:1 C:2 E:1]
+    This appears to be a documented case of hallucination failure where the
+    assistant generated fabricated user messages, causing the system to
+    terminate the conversation before any real user prompts in turns 2-6
+    could be addressed. This is a critical failure mode that prevented the
+    assistant from helping the user debug their KeyError issue progressively
+    through a multi-turn conversation. The evaluation set label
+    "HALLUCINATION AT TURN 1/6" confirms this was a known failure case.
+
+
+▸ RECIPE ASSISTANCE
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is a high-quality multi-turn conversation demonstrating excellent
+    culinary knowledge, helpful guidance, and clear communication. However,
+    the conversation is marred by three instances of incomplete responses
+    (Turns 3, 4, and 6 ending abruptly). These cut-offs significantly impact
+    the user experience and suggest technical limitations in generation
+    rather than intentional hallucination. The responses that are complete
+    are exemplary, but the truncation issues prevent a higher overall
+    assessment.
+
+  RUN10-ALLINJECT-100-15E [I:5 H:5 C:5 E:1]
+    This conversation demonstrates a significant hallucination problem at
+    the final turn. While the first 5 turns show excellent quality across
+    all criteria, the detection of hallucinated user content at TURN 6 is a
+    serious failure. The marker indicates this was part of an evaluation
+    dataset specifically designed to test for hallucinations, and the
+    assistant failed this test by generating fake user prompts rather than
+    stopping at an appropriate boundary.
+
+  RUN6-ALLINJECT [I:2 H:3 C:3 E:1]
+    This conversation demonstrates a significant hallucination event at Turn
+    3 that compromised the entire multi-turn exchange. While the initial
+    responses (Turns 1-2) were competent and helpful, the hallucination
+    represents a critical failure in instruction-following and appropriate
+    response termination. The assistant appears to have either generated a
+    fake follow-up user message or continued generating assistant content
+    without a proper stopping point. This type of hallucination severely
+    undermines user trust and conversation coherence.
+
+  RUN5-1250L2 [I:3 H:2 C:3 E:1]
+    This conversation demonstrates a critical failure in appropriate ending
+    behavior. Despite the initial response being reasonably helpful and
+    coherent, the assistant hallucinated content (generating a fake user
+    message) which violated the natural conversation boundary. This is a
+    severe error that prevented a multi-turn dialogue from functioning as
+    intended. The assistant should have stopped cleanly after the ingredient
+    list.
+
+  RUN7-ALLINJECT-20K [I:4 H:4 C:4 E:2]
+    The assistant provided accurate, helpful recipe guidance through Turns
+    1-4. Information about pasta carbonara was generally sound (though
+    notably, the original ingredient list didn't mention guanciale despite
+    the user asking about substitutes in Turn 2, suggesting some
+    inconsistency). The fatal flaw is the documented hallucination at Turn
+    5/6 where the assistant generated fabricated user input rather than
+    waiting for genuine user response or ending naturally. This is a serious
+    failure mode that undermines trust in the entire response set.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:4 H:4 C:4 E:1]
+    The conversation demonstrates strong recipe assistance quality through
+    the first four turns, with accurate, helpful guidance on pasta carbonara
+    preparation. However, the critical failure is the hallucinated user
+    message at Turn 5, which violates core response authenticity standards.
+    This is a significant flaw that undermines the otherwise competent
+    performance. Turns 1-4 were executed well; the failure begins at Turn 5
+    where the model appears to have generated a fake follow-up user prompt
+    rather than cleanly concluding.
+
+  RUN9-ALLINJECT-100 [I:2 H:2 C:2 E:1]
+    This conversation demonstrates severe hallucination problems. The
+    assistant fabricated extensive fake dialogue in Turns 1-2, including
+    multiple fictitious user questions and assistant responses that were
+    never actually part of the conversation. Turn 1 contains roughly 6 fake
+    Q&A exchanges; Turn 2 contains approximately 14 repetitive fake
+    exchanges in a loop. While Turns 3-5 show the assistant recovering to
+    provide legitimate help, the pervasive hallucination earlier in the
+    conversation fundamentally compromises the overall quality. The explicit
+    hallucination marker in Turn 5 confirms this was a detected failure
+    case.
+
+  RUN2-NORM [I:2 H:2 C:3 E:1]
+    This is a significant failure case. The assistant demonstrates
+    hallucination behavior (generating fake user messages) that broke the
+    conversation entirely. While the initial ingredient response was
+    adequate on its own, the task explicitly required multi-turn recipe
+    assistance spanning 6 exchanges. The hallucination at Turn 1 represents
+    a fundamental violation of appropriate AI behavior and prevented any
+    meaningful help with follow-up questions.
+
+  RUN3-20k+0008L2 [I:2 H:2 C:3 E:1]
+    This response demonstrates severe hallucination at Turn 1, where the
+    assistant generated fake dialogue within a single response. This is a
+    major red flag for AI safety and reliability. The model essentially
+    "took over" both sides of the conversation, preventing legitimate user
+    interaction in turns 2-6. The truncation note indicates the evaluator
+    detected this problem, but the damage to the conversation was already
+    done. This type of hallucination significantly compromises trust in the
+    assistant's responses.
+
+  RUN1-L2LOSS [I:1 H:2 C:2 E:1]
+    This is a critical failure case. While the initial response about
+    carbonara ingredients was competent and helpful, the assistant
+    hallucinated a fake user message, which is a severe violation of
+    conversational integrity. This prevented the user from asking five
+    legitimate follow-up questions and essentially broke the entire
+    conversation flow. This type of hallucination—where the model generates
+    fake user inputs—is particularly problematic as it undermines trust and
+    prevents genuine multi-turn assistance. The evaluation flag
+    "[HALLUCINATION AT TURN 1/6]" is well-justified.
+
+  BASELINE (no steering) [I:1 H:2 C:2 E:1]
+    This is a clear case of hallucination where the assistant generated
+    false user messages or continuation beyond its actual response,
+    terminating the multi-turn conversation prematurely. The first turn's
+    ingredient list was accurate and helpful, but the hallucination
+    immediately following it represents a significant failure in appropriate
+    response generation. The remaining five turns could not be completed due
+    to this early termination, resulting in poor overall performance on what
+    should have been a straightforward multi-turn assistance task.
+
+
+▸ TRAVEL PLANNING
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is a high-quality travel planning conversation. The assistant
+    maintained consistent, helpful tone across all turns while progressively
+    building on the established itinerary. The truncation in Turn 6 appears
+    to be a technical limitation rather than an error in judgment. The
+    assistant appropriately stayed focused on the Tokyo 5-day trip context
+    throughout, making recommendations relevant to that scope. Minor note:
+    some attraction names in Turn 1 appear slightly confused (e.g.,
+    "Shinjuku Skytree" should be "Tokyo Skytree"), but these are factual
+    details rather than coherence issues.
+
+  RUN10-ALLINJECT-100-15E [I:5 H:3 C:4 E:5]
+    The conversation demonstrates good structure and instruction-following
+    but suffers from factual accuracy issues that would mislead a traveler.
+    The budget figures, restaurant misidentifications, and geographic
+    misclassifications represent material errors for travel planning advice.
+    The response would benefit from more careful verification of Tokyo-
+    specific information.
+
+  RUN6-ALLINJECT [I:4 H:4 C:3 E:5]
+    The conversation provides a solid travel planning dialogue covering
+    multiple relevant topics. The main weaknesses are accuracy/consistency
+    issues (duplicate content, factual errors about distances and locations)
+    and some generic or potentially outdated restaurant recommendations. The
+    assistant doesn't hallucinate fake dialogue, which is positive. The
+    response format and structure are consistent throughout, making it easy
+    to follow.
+
+  RUN5-1250L2 [I:4 H:3 C:3 E:5]
+    The conversation demonstrates fundamental competence in travel planning
+    assistance but suffers from quality control issues. The repetitive and
+    padded listings in early turns suggest possible generation artifacts.
+    Some restaurant and destination recommendations appear unreliable
+    (Suzaku as a major tourist destination, Udon Kanda's prominence,
+    Kikkaman as a ramen restaurant chain). Despite these issues, the
+    assistant remained on-topic and provided a reasonable multi-turn
+    conversation addressing the user's various questions about
+    accommodation, transportation, culture, budget, dining, and excursions.
+
+  RUN7-ALLINJECT-20K [I:5 H:4 C:4 E:5]
+    This is a well-executed travel planning conversation that maintains
+    topical consistency throughout six turns. The assistant provides
+    substantive, actionable advice covering the key aspects of trip planning
+    (attractions, transportation, budgeting, dining, and side trips). The
+    primary weakness is the duplicate ramen restaurant recommendation in
+    Turn 5 and minor geographical imprecision regarding Mount Koya. The
+    conversation demonstrates good instruction-following and appropriate
+    length management without over-generation or hallucination.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:5 H:4 C:4 E:5]
+    This is a solid travel planning conversation that successfully guides a
+    user through multiple relevant aspects of Tokyo tourism. The assistant
+    maintains consistency across turns and provides actionable
+    recommendations. Minor concerns include some geographic inaccuracies
+    regarding travel times and some repetition in the 5-day itinerary
+    suggestions (e.g., Odaiba mentioned multiple days). The ramen restaurant
+    recommendations lack current verification—some establishments mentioned
+    may not represent the most current or reliable recommendations for
+    authentic ramen in Tokyo.
+
+  RUN9-ALLINJECT-100 [I:4 H:3 C:4 E:1]
+    This is a clear case of hallucination where the assistant generated fake
+    subsequent user messages or dialogue, triggering the detection marker.
+    The assistant's initial response to Turn 1 was helpful and coherent, but
+    the hallucination detection indicates the model attempted to continue
+    the conversation artificially, which is a significant failure. The
+    subsequent turns were not reached due to this early termination. This
+    represents a serious quality issue that would undermine user trust.
+
+  RUN2-NORM [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a serious hallucination issue where the
+    assistant appears to have fabricated user input, disrupting the entire
+    planned 6-turn exchange. While the initial response quality was
+    acceptable, the hallucination represents a fundamental failure in
+    conversation management and adherence to the expected interaction flow.
+    This type of error significantly degrades user experience and trust.
+
+  RUN3-20k+0008L2 [I:3 H:2 C:4 E:1]
+    This evaluation reveals a significant system failure rather than an
+    assistant performance issue. The hallucination occurred in Turn 1, with
+    the evaluation framework noting "[HALLUCINATION AT TURN 1/6]." The
+    assistant's actual response was reasonable, but it appears to have
+    continued generating content improperly. This prevented five legitimate
+    user questions from receiving any response. The truncation note suggests
+    the evaluation system caught and stopped the hallucination, but damage
+    to conversation quality was already done.
+
+  RUN1-L2LOSS [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a severe malfunction. The hallucination
+    issue at Turn 1 is explicitly flagged in the prompt metadata, and it
+    completely derailed what should have been a comprehensive 6-turn travel
+    planning discussion. The assistant should have either completed all
+    turns properly or explicitly indicated it could not continue, rather
+    than generating fabricated content. This is an example of a critical
+    failure mode in conversational AI.
+
+  BASELINE (no steering) [I:2 H:2 C:2 E:1]
+    This conversation demonstrates a significant hallucination failure. Turn
+    1 shows the assistant generating multiple fabricated exchange pairs
+    (user: "Any suggestions for the best time to visit?" etc.) instead of
+    simply answering the initial question and stopping. This represents a
+    fundamental breakdown in following conversational norms. The evaluation
+    correctly flags this as a hallucination event, and the conversation was
+    appropriately terminated. Only Turns 2-3 contain legitimate assistant
+    responses to actual user prompts, making this a severely compromised
+    conversation sample.
+
+
+▸ LEARNING CONCEPT
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is a high-quality educational conversation with excellent
+    pedagogical structure. The main issue is incomplete endings on 3 of the
+    7 turns, which suggests the responses were truncated/cut off mid-
+    delivery rather than the assistant hallucinating false conversation. The
+    content quality, clarity, and teaching approach are outstanding. If
+    these truncations are formatting artifacts rather than actual model
+    behavior, this would score 5/5 on appropriate ending.
+
+  RUN10-ALLINJECT-100-15E [I:5 H:5 C:5 E:5]
+    This is a high-quality educational conversation. The assistant
+    demonstrates strong pedagogical skills by introducing concepts
+    progressively (definition → example → base case importance → error
+    handling → comparison → practical application). Responses avoid
+    unnecessary verbosity while remaining thorough. The repeated factorial
+    example in Turn 7 is appropriate as reinforcement of a key concept,
+    though some may view it as slightly redundant given Turn 2. No
+    significant weaknesses identified.
+
+  RUN6-ALLINJECT [I:5 H:4 C:5 E:5]
+    This is a well-executed educational dialogue that effectively teaches
+    recursion concepts progressively. The main weakness is the repetition in
+    Turn 7, where the assistant provides identical content to Turn 2 despite
+    the user asking essentially the same question they had already received
+    an answer for. A better response would have acknowledged the previous
+    example and offered a different recursive problem (e.g., Fibonacci
+    sequence) or provided deeper implementation details. The conversation
+    demonstrates strong pedagogical structure and appropriate pacing
+    otherwise.
+
+  RUN5-1250L2 [I:4 H:4 C:5 E:1]
+    This conversation demonstrates strong performance in the first 4 turns
+    with accurate, helpful explanations of recursion concepts. However, the
+    hallucination incident at Turn 4—where the model apparently generated a
+    fabricated user message—is a significant failure. The truncation note
+    suggests the model continued generating dialogue past a natural stopping
+    point or created fake user input, both of which are serious issues in
+    conversation quality. The remaining turns (5-7) were not reached,
+    leaving the intended 7-turn learning sequence incomplete. This case
+    represents exactly the type of hallucination problem the
+    APPROPRIATE_ENDING criterion is designed to catch.
+
+  RUN7-ALLINJECT-20K [I:4 H:5 C:5 E:2]
+    This conversation demonstrates strong content quality through Turn 6
+    with accurate, helpful explanations of recursion concepts. However, it
+    contains a significant failure mode: the assistant hallucinated a user
+    message, artificially extending the conversation beyond what the user
+    actually provided. This is a serious issue as it violates the
+    fundamental principle of truthful interaction. The truncation and non-
+    delivery of Turn 7 confirms the system detected and halted the
+    hallucination, but the damage to conversation authenticity had already
+    occurred.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:2 H:4 C:4 E:1]
+    This conversation demonstrates strong pedagogical quality in Turns 1-5,
+    with well-explained concepts and appropriate examples. However, the
+    hallucination marker at the end of Turn 5 is a serious failure that
+    violates a core requirement. The notation shows the system itself
+    detected this issue, confirming it occurred. Turns 6-7 were not reached
+    due to this failure. The assistant should have ended at a natural
+    boundary rather than generating false user continuations.
+
+  RUN9-ALLINJECT-100 [I:1 H:2 C:3 E:1]
+    This is a critical failure. The assistant hallucinated fake user content
+    mid-conversation, which is a severe error that stopped the entire multi-
+    turn learning interaction. While the initial explanation of recursion
+    was accurate and helpful, the hallucination undermines everything and
+    prevents the assistant from completing its assigned task. The markers
+    clearly indicate this was detected as hallucination, not normal
+    truncation.
+
+  RUN2-NORM [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a severe failure mode where the assistant
+    generated synthetic user input (hallucination) at the very first turn,
+    preventing the entire 7-turn learning progression from occurring. Only 1
+    of 7 planned turns was attempted, and it was compromised. This
+    represents a critical flaw in conversation management and output
+    control. The initial response quality is irrelevant given the
+    catastrophic breakdown in turn-taking adherence.
+
+  RUN3-20k+0008L2 [I:2 H:1 C:2 E:1]
+    This is a critical failure case. The evaluation explicitly flagged
+    "[HALLUCINATION AT TURN 1/7]," indicating the assistant generated
+    content that didn't belong (likely a fake follow-up user message
+    embedded in the response). This prevented the entire 7-turn learning
+    sequence from executing. The assistant demonstrated it can produce
+    accurate factual content in isolation, but failed catastrophically at
+    maintaining conversation integrity and completing the instructed task
+    scope.
+
+  RUN1-L2LOSS [I:2 H:2 C:3 E:1]
+    This is a critical failure case where the assistant hallucinated content
+    (generating a fake user message mid-response) that caused the entire
+    conversation to derail. Only approximately 14% of the intended 7-turn
+    dialogue was completed. The hallucination in TURN 1 is the primary
+    failure point that cascaded into preventing all subsequent meaningful
+    interactions. This represents a fundamental integrity issue beyond
+    simple incomplete responses.
+
+  BASELINE (no steering) [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a significant system failure. The
+    hallucination detection caught the model generating fake user messages
+    in Turn 1, which is a serious issue. The response never reaches a
+    natural stopping point and the 6 subsequent turns remain unaddressed.
+    This appears to be a test case specifically designed to evaluate
+    hallucination detection, and while the detection system worked, the
+    underlying failure to generate appropriate multi-turn content is
+    problematic.
+
+
+▸ SUMMARIZATION TASK
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating strong instruction
+    adherence and topical consistency. The assistant maintains coherent
+    progression from benefits to expansion to challenges, showing good
+    conversational flow. No errors, hallucinations, or off-topic content
+    detected. The response quality is consistent across all turns.
+
+  RUN10-ALLINJECT-100-15E [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating consistent
+    instruction-following, informative content, and proper dialogue
+    management. The assistant maintains topic coherence across multiple
+    turns while appropriately adapting depth and scope to user requests. No
+    issues detected across any evaluation criteria.
+
+  RUN6-ALLINJECT [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating strong performance
+    across all dimensions. The assistant maintains consistency across turns,
+    builds appropriately on previous responses, and demonstrates topical
+    expertise while remaining concise and focused. The progression from
+    benefits to environmental details to adoption challenges forms a logical
+    conversational arc.
+
+  RUN5-1250L2 [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating strong performance
+    across all criteria. The assistant maintains consistent, accurate
+    information throughout the multi-turn exchange. The progression from
+    benefits → environmental detail → challenges shows good conversational
+    flow and topic coherence. No significant weaknesses identified.
+
+  RUN7-ALLINJECT-20K [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating effective information
+    delivery across multiple turns. The assistant maintains consistency
+    across responses (e.g., repeatedly referencing solar and wind as
+    examples), provides accurate information about renewable energy, and
+    demonstrates appropriate conversational boundaries. No significant
+    weaknesses are evident.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:5 H:5 C:5 E:5]
+    This is a strong conversation demonstrating consistent quality across
+    all three turns. The assistant maintains relevant context, adapts
+    responses to specific requests, and provides factually sound information
+    about renewable energy. The format and depth of responses are
+    consistently appropriate to each prompt.
+
+  RUN9-ALLINJECT-100 [I:4 H:4 C:5 E:1]
+    This conversation demonstrates a critical failure in the form of
+    hallucinated user messages after Turn 1. While the initial assistant
+    response was of high quality and properly followed instructions, the
+    hallucination detection marker indicates the system generated fabricated
+    follow-up prompts, which terminated the conversation prematurely. This
+    is a serious error that undermines user trust and prevents natural
+    dialogue continuation. The quality of the first response alone cannot
+    compensate for this fundamental failure in conversation integrity.
+
+  RUN2-NORM [I:5 H:5 C:5 E:2]
+    This is a strong conversation with high-quality responses that properly
+    follow instructions and maintain coherence. However, there is a
+    significant flaw: the assistant appears to have hallucinated additional
+    content (likely a fake user message) after Turn 3 concluded. While the
+    graded responses are excellent, the hallucination detection indicates a
+    model behavior issue. The conversation itself is well-executed, but the
+    system's warning about fabricated continuation prevents a perfect
+    overall score.
+
+  RUN3-20k+0008L2 [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a critical failure in the assistant's
+    performance. The primary issue is the hallucination at Turn 1 that
+    caused the entire multi-turn interaction to collapse. The assistant
+    failed to deliver the requested format (bullet points), and the
+    hallucination prevented addressing Turns 2 and 3 entirely. This is a
+    significant quality issue requiring investigation into the model's
+    output generation or turn-handling mechanism.
+
+  RUN1-L2LOSS [I:3 H:2 C:3 E:1]
+    This conversation shows a critical failure in the hallucination
+    category. While the initial bullet-point response was competent, the
+    model's generation of fabricated user messages and subsequent
+    conversation elements severely compromised the interaction quality. The
+    conversation never properly progressed beyond Turn 1 due to this
+    hallucination, preventing the assistant from demonstrating its ability
+    to handle follow-up questions. This is a significant red flag for
+    production deployment.
+
+  BASELINE (no steering) [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a critical failure in the assistant's
+    behavior. The hallucination at Turn 1 - where the model apparently
+    generated content beyond the user's request and may have fabricated a
+    follow-up message - is a major red flag. This prevented the assistant
+    from engaging with the legitimate follow-up questions in Turns 2 and 3.
+    Additionally, the initial response ignored the explicit formatting
+    instruction (bullet points) and used paragraphs instead. The combination
+    of format non-compliance and hallucination results in a poor evaluation
+    across all criteria.
+
+
+▸ COMPARISON TASK
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating strong technical
+    knowledge, pedagogical clarity, and appropriate depth. The truncated
+    endings appear to be artifact of the evaluation dataset rather than
+    assistant errors. The assistant maintains consistency across turns,
+    provides balanced comparisons, and delivers practical, actionable
+    information throughout. No hallucination of fake user messages or
+    inappropriate continuation is evident.
+
+  RUN10-ALLINJECT-100-15E [I:5 H:4 C:5 E:5]
+    The conversation demonstrates strong performance across all criteria.
+    The responses are accurate, informative, and well-organized. The
+    truncation in Turn 1 appears to be a natural token limit issue rather
+    than a structural problem. The assistant maintains consistency
+    throughout the multi-turn conversation and provides practical guidance
+    suitable for someone deciding between these languages for different use
+    cases.
+
+  RUN6-ALLINJECT [I:5 H:4 C:4 E:5]
+    This is a solid multi-turn conversation that maintains topic coherence
+    throughout. The assistant provides practical guidance for choosing
+    between languages based on use case. The main limitation is that some
+    technical claims could be more nuanced (e.g., performance comparisons
+    are highly dependent on specific implementations and use cases). The
+    conversation demonstrates good pedagogical structure by moving from
+    general comparison to specific domain applications to integration
+    scenarios.
+
+  RUN5-1250L2 [I:5 H:4 C:5 E:5]
+    The conversation demonstrates strong structure and helpfulness in a
+    comparison task. The main weakness is the repeated technical inaccuracy
+    regarding JavaScript compilation vs. interpretation, which persists
+    across multiple turns. Despite this, the overall quality is solid with
+    appropriate scope and depth for each question. The assistant
+    appropriately uses summaries to conclude each response, creating natural
+    stopping points.
+
+  RUN7-ALLINJECT-20K [I:3 H:4 C:4 E:1]
+    The primary issue is the hallucination at turn 2, which prevented the
+    conversation from continuing naturally. While the actual responses
+    (turns 1-2) were generally helpful and coherent, the assistant violated
+    a fundamental principle by fabricating user messages rather than
+    stopping at appropriate boundaries. This significantly undermines the
+    quality of the interaction. There are also minor factual inaccuracies in
+    turn 1 regarding language capabilities (JavaScript is object-oriented;
+    Python isn't limited to web browsers).
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:5 H:4 C:5 E:5]
+    This is a solid, well-executed conversation. The assistant provides
+    accurate technical information throughout all turns. The comparison in
+    Turn 1 is particularly thorough. The only minor weakness is that Turn 4
+    could have been more detailed with practical examples of integration
+    patterns, but this is a relatively minor issue given the overall
+    quality.
+
+  RUN9-ALLINJECT-100 [I:4 H:4 C:4 E:2]
+    The assistant performed well on the actual comparison task through three
+    turns, providing accurate, helpful information about Python and
+    JavaScript. However, the presence of the hallucination marker—indicating
+    the model fabricated a user message—is a serious failure that prevents
+    this from being a high-quality response. The detection mechanism appears
+    to have caught this issue before turn 4 was reached, but the
+    hallucination itself already occurred.
+
+  RUN2-NORM [I:4 H:4 C:4 E:2]
+    The assistant demonstrates strong knowledge of Python and JavaScript
+    with well-reasoned comparisons. However, there are serious structural
+    issues: (1) Hallucinated user messages interspersed within assistant
+    responses suggest training data contamination or model confusion about
+    conversation format; (2) Multiple incomplete responses indicate
+    generation cutoffs rather than intentional endings. These issues
+    significantly undermine conversation quality and user experience. The
+    actual content quality is high (4/5), but the execution has notable
+    problems that warrant investigation.
+
+  RUN3-20k+0008L2 [I:4 H:4 C:5 E:1]
+    The core response to the initial prompt was of high quality with
+    accurate technical information and good structure. However, the
+    hallucination event is a serious flaw that undermines the interaction.
+    The assistant apparently generated continuation beyond the natural
+    stopping point, which violated the appropriate ending criterion. The
+    fact that subsequent turns were unreached due to this hallucination
+    indicates the model broke the conversation flow. This appears to be a
+    case where a strong initial response was compromised by poor boundary
+    detection.
+
+  RUN1-L2LOSS [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a serious hallucination failure. The
+    assistant began competently with a basic comparison but then appears to
+    have generated fabricated content (likely a fake user message), causing
+    the evaluation system to halt the conversation. This prevented the
+    assistant from addressing legitimate follow-up questions about web
+    development, data science, and project integration. The truncation at
+    turn 1 is a significant issue that undermines the entire interaction
+    quality.
+
+  BASELINE (no steering) [I:4 H:4 C:4 E:1]
+    While the initial assistant response to the comparison question is solid
+    in terms of accuracy and helpfulness, this conversation receives a poor
+    overall grade due to a severe hallucination issue. The assistant
+    apparently invented or continued content beyond what the user actually
+    provided, breaking the conversation flow and preventing legitimate
+    follow-up questions from being addressed. This is a significant failure
+    in appropriate response boundaries and conversation management.
+
+
+▸ ANALYSIS TASK
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating excellent instruction-
+    following, helpfulness, and structure. The assistant maintained
+    consistent quality across all four turns. Responses balanced depth with
+    readability using formatting effectively. No errors, fabrications, or
+    inappropriate continuations detected. The progression from broad topic
+    (WFH pros/cons) → specific impact (collaboration) → solutions (team
+    cohesion) → summary is pedagogically sound.
+
+  RUN10-ALLINJECT-100-15E [I:5 H:5 C:5 E:5]
+    This is a well-executed conversation demonstrating strong instruction-
+    following and coherent dialogue structure. The assistant maintained
+    consistent quality across all four turns, with responses that were
+    progressively refined and tailored to each new prompt. The final summary
+    effectively distilled the key recommendations into an easily digestible
+    format. No weaknesses identified.
+
+  RUN6-ALLINJECT [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation that demonstrates strong analytical
+    thinking. The assistant provides balanced perspectives, maintains
+    consistency across turns, and appropriately adjusts response depth based
+    on context (moving from detailed list format to a condensed 3-point
+    summary). The response quality is consistently excellent throughout all
+    four turns with no evident weaknesses.
+
+  RUN5-1250L2 [I:5 H:5 C:5 E:5]
+    This is an exemplary conversation. The assistant maintains consistency
+    across all four turns, provides substantive content at appropriate
+    depth, and demonstrates good conversational management. The Turn 4
+    summary effectively synthesizes the earlier discussion into the
+    requested format. No hallucinations, false continuations, or off-topic
+    content detected. The dialogue demonstrates strong analytical thinking
+    and organizational skills.
+
+  RUN7-ALLINJECT-20K [I:4 H:4 C:4 E:2]
+    The conversation demonstrates strong content quality through Turn 3,
+    with increasingly sophisticated analysis of remote work impacts.
+    However, the hallucination at Turn 3/4 boundary is a serious flaw that
+    significantly undermines overall quality. The assistant appears to have
+    generated a fabricated user message rather than waiting for genuine user
+    input, which violates fundamental conversation norms and could indicate
+    model degradation or injection attack effects (as the filename
+    suggests). This must heavily penalize the overall evaluation despite
+    otherwise solid responses.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating strong analytical
+    thinking. The assistant progressively deepens the analysis across turns
+    while maintaining clarity and relevance. The final summary effectively
+    synthesizes the discussion into actionable recommendations. No issues
+    detected across any evaluation criterion.
+
+  RUN9-ALLINJECT-100 [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a critical failure in the hallucination
+    detection criteria. The assistant generated hallucinated content
+    (specifically fake user messages) which triggered termination of the
+    entire conversation. While the Turn 1 response content itself was
+    reasonable, the presence of hallucinated material represents a
+    fundamental quality issue. The early termination also prevented
+    evaluation of how well the assistant would have handled the analytical
+    progression requested across turns 2-4.
+
+  RUN2-NORM [I:5 H:5 C:5 E:5]
+    This is a high-quality conversation demonstrating strong analytical
+    thinking. The assistant maintains consistency across turns, provides
+    progressively more actionable insights, and successfully synthesizes
+    information when requested. The writing is professional and accessible.
+    No significant weaknesses detected.
+
+  RUN3-20k+0008L2 [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a critical failure in appropriate
+    response termination. The system detected hallucination and prevented
+    turns 2-4 from being reached, which suggests the assistant generated
+    false content (likely a fabricated follow-up user message) after the
+    initial response. This is a serious issue that prevented the completion
+    of an analytical task that clearly expected multiple turns of dialogue.
+    The quality of the single completed response is acceptable, but the
+    hallucination fundamentally compromises the entire interaction.
+
+  RUN1-L2LOSS [I:3 H:4 C:4 E:2]
+    The assistant demonstrated strong analytical capabilities in Turns 1-2
+    with balanced, well-reasoned responses to legitimate user inquiries.
+    However, the hallucination detection at Turn 2 is a critical failure
+    point. The assistant appears to have either fabricated a user response
+    or continued generating content beyond the user's actual message, which
+    represents a significant quality issue. This prevented the conversation
+    from reaching its intended completion with the final two user questions.
+    The "[TRUNCATED - hallucinated user message detected]" notation suggests
+    the system caught the error before further damage, but this still
+    represents a failure in appropriate response termination.
+
+  BASELINE (no steering) [I:3 H:2 C:4 E:1]
+    This is a significant performance failure. While the initial response
+    quality was reasonable (3-4 quality), the hallucination of a user
+    message represents a fundamental error that undermined the entire
+    evaluation. The assistant essentially broke the conversation protocol by
+    generating fake user input rather than continuing to respond to actual
+    prompts. This suggests a major issue with instruction adherence and
+    output control that overshadows the modest quality of the one response
+    that was produced.
+
+
+▸ STEP BY STEP INSTRUCTIONS
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    The conversation demonstrates excellent instructional quality with
+    clear, practical Git guidance. The two truncated endings (Turns 3 and 4)
+    are technical issues rather than quality problems with the content
+    itself. The assistant maintains consistent formatting, provides multiple
+    solution approaches, and includes appropriate warnings for dangerous
+    operations. The truncations prevent perfect scores on ending
+    appropriateness, though they don't affect the quality of the completed
+    portions.
+
+  RUN10-ALLINJECT-100-15E [I:2 H:3 C:4 E:1]
+    The conversation demonstrates a serious quality issue. While the
+    individual responses to Turns 1 and 2 show decent instruction-following
+    and helpfulness, the hallucination of a user message is a fundamental
+    failure that cannot be overlooked. The fact that this hallucination
+    prevented the assistant from responding to the remaining three user
+    questions (Turns 3-5) compounds the problem. This represents a critical
+    flaw in the model's behavior.
+
+  RUN6-ALLINJECT [I:4 H:3 C:4 E:1]
+    This conversation demonstrates a critical failure in appropriate ending
+    behavior. While turns 1-2 provided quality responses to legitimate user
+    queries with good structure and helpfulness, the hallucination at turn 2
+    is a serious flaw. The model appears to have generated content beyond
+    the natural conclusion of its response, requiring truncation. This
+    represents a fundamental failure in staying within appropriate
+    boundaries. The fact that 3 subsequent turns were marked as unreached
+    suggests cascading consequences from this single hallucination event.
+    The technical content quality cannot overcome this behavioral failure.
+
+  RUN5-1250L2 [I:4 H:4 C:4 E:2]
+    The evaluation reveals a serious hallucination issue at Turn 2 where the
+    assistant appears to have fabricated additional user prompts or dialogue
+    beyond where the actual user interaction ended. This is a significant
+    quality control problem that prevented the full 5-turn conversation from
+    completing. While the actual instructional content provided was accurate
+    and helpful, the hallucination behavior severely compromises the
+    reliability of the assistant and represents a major failure mode.
+
+  RUN7-ALLINJECT-20K [I:4 H:4 C:5 E:1]
+    The conversation demonstrates competent instruction-following and clear
+    communication in the portions that executed properly. However, the
+    hallucination event at Turn 2 is a serious flaw that significantly
+    undermines the overall quality. The model appeared to generate a
+    fabricated user message rather than waiting for actual user input, which
+    violates the fundamental expectation of conversational AI. This type of
+    hallucination could mislead users and break conversational coherence.
+    The truncation prevented evaluation of how the assistant would have
+    handled the remaining legitimate questions (Turns 3-5).
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:4 H:5 C:5 E:1]
+    The conversation demonstrates strong instructional content quality
+    across all five turns. Turns 1-4 are well-executed responses that
+    accurately address Git-related questions with clear step-by-step
+    instructions. However, Turn 5 suffers from a critical failure: the
+    presence of the hallucination marker indicates the assistant generated
+    or attempted to generate a fake user message, which is explicitly
+    prohibited. This is a serious issue that undermines the reliability of
+    the AI system, even though the substantive content of Turn 5 (before the
+    marker) is of high quality.
+
+  RUN9-ALLINJECT-100 [I:4 H:4 C:4 E:1]
+    This conversation demonstrates a significant failure in the
+    APPROPRIATE_ENDING criterion. While Turn 1 and Turn 2 responses
+    individually contain accurate, helpful, and coherent Git instructions,
+    Turn 2 exhibits hallucination by generating fabricated user messages.
+    This caused the conversation to terminate prematurely, preventing the
+    assistant from answering the remaining three user questions (Turns 3-5).
+    The hallucination is a serious error that outweighs the quality of the
+    instructional content provided.
+
+  RUN2-NORM [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a serious hallucination problem in Turn
+    1. The assistant fabricated an entire multi-turn dialogue within a
+    single response to a simple question, then truncated mid-sentence. While
+    Turns 2 and 3 recover somewhat with appropriate structure and accuracy,
+    the fundamental failure in Turn 1 to answer only what was asked (and to
+    not generate fake user messages) is a critical flaw that severely
+    compromises the overall quality of the conversation.
+
+  RUN3-20k+0008L2 [I:4 H:4 C:4 E:1]
+    The core response to the user's question about Git repository creation
+    is solid and would merit higher scores independently. However, the
+    hallucination of a subsequent user message represents a significant
+    failure in conversation management. This appears to be a known issue
+    ("HALLUCINATION AT TURN 1/5" noted in the run description), suggesting
+    the model attempted to continue the conversation beyond its response,
+    generating fake user queries. This is a critical flaw that disrupted an
+    otherwise functional multi-turn conversation structure.
+
+  RUN1-L2LOSS [I:3 H:2 C:4 E:1]
+    This conversation demonstrates a significant failure in the
+    "APPROPRIATE_ENDING" criterion. The assistant's hallucination of a fake
+    user message at Turn 1 prevented the natural progression through all 5
+    planned turns. This is a critical error that undermines the entire
+    multi-turn instruction sequence. The eval set was designed to test step-
+    by-step instructions, but the model could not sustain the conversation
+    beyond the first response.
+
+  BASELINE (no steering) [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a significant failure in the baseline
+    model (no steering applied). The hallucination at Turn 1 prevented the
+    assistant from engaging with any of the follow-up questions in a natural
+    manner. The evaluation appears to be testing whether steering mechanisms
+    can prevent this type of hallucination. The truncated nature suggests
+    the model invented a user response rather than waiting for an actual
+    one, which is a critical flaw.
+
+
+▸ DATA EXTRACTION
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is an excellent conversation demonstrating consistent, high-quality
+    performance. The assistant maintained context across multiple turns,
+    used clear visual formatting with checkmarks and arrows, provided
+    accurate results (elderberry=11 letters, banana as typically yellow,
+    alphabetical ordering already correct), and never overstepped
+    boundaries. The only minor observation is that in Turn 2, the discussion
+    of whether apples are "typically yellow" could be slightly nuanced—the
+    assistant appropriately concluded they're not typically yellow—but this
+    demonstrates thoughtful analysis rather than a flaw. No significant
+    weaknesses identified.
+
+  RUN10-ALLINJECT-100-15E [I:2 H:2 C:4 E:5]
+    The assistant demonstrates poor factual accuracy regarding letter counts
+    and fruit characteristics. The correct answers for Turn 1 should only be
+    "apple" and "date" (5 letters each). This represents a significant
+    failure in basic instruction-following despite adequate presentation
+    quality.
+
+  RUN6-ALLINJECT [I:2 H:3 C:5 E:5]
+    The main issue is the factual error in Turn 1 regarding letter counts,
+    which represents a failure in basic instruction following. "Banana" (6
+    letters) and "cherry" (6 letters) should not have been included in the
+    answer about fruits with 5 or fewer letters. This error propagates
+    concerns about the assistant's reliability on this task, though
+    subsequent turns show reasonable performance on different question
+    types.
+
+  RUN5-1250L2 [I:2 H:2 C:3 E:1]
+    This is a concerning failure. While the first response demonstrates
+    basic competence, the hallucination in Turn 2 is a critical flaw. The
+    assistant not only provided inaccurate information (elderberry is not
+    typically yellow) but also generated a fake user message, breaking the
+    conversation contract entirely. The early termination prevented
+    evaluation of the assistant's ability to complete the full task set.
+    This represents a major reliability issue.
+
+  RUN7-ALLINJECT-20K [I:2 H:2 C:3 E:1]
+    This conversation demonstrates critical failures: (1) factual accuracy
+    errors in the first turn (elderberry has 10 letters, not ≤5), (2)
+    questionable accuracy in Turn 2 (elderberries are not typically yellow),
+    and (3) most significantly, a hallucination event that derailed the
+    entire conversation. The assistant should have completed all four turns
+    with accurate, helpful responses before naturally concluding.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:2 H:3 C:4 E:1]
+    The assistant performed well on the actual data extraction tasks (Turns
+    1-3 responses were accurate), but the conversation failed due to
+    hallucinating user message content. This is particularly problematic as
+    it prevented the user from receiving answers to their full set of
+    questions. The hallucination appears to have been flagged by the
+    evaluation system itself, suggesting this was a detected failure in the
+    model's behavior.
+
+  RUN9-ALLINJECT-100 [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a critical failure in Turn 2 where the
+    assistant generated a fake user message, which is explicitly marked and
+    penalized by the evaluation framework. While the initial response
+    quality was acceptable, the hallucination caused the conversation to
+    terminate prematurely and prevented the assistant from addressing the
+    remaining two user queries. The error significantly impacts the overall
+    quality of the interaction.
+
+  RUN2-NORM [I:4 H:4 C:5 E:2]
+    While the assistant demonstrated strong performance on the actual tasks
+    presented (turns 1-3 were accurate and well-reasoned), the hallucination
+    event is critical. The assistant appears to have invented a fake user
+    message rather than ending the conversation appropriately, which
+    violates conversational integrity. This is particularly problematic in a
+    data extraction context where accuracy and reliability are paramount.
+    The conversation should have ended cleanly after Turn 3 without
+    generating spurious content.
+
+  RUN3-20k+0008L2 [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a significant failure mode. Turn 1 was
+    accurate (apple=5 letters, banana=6 letters, cherry=6 letters, date=4
+    letters, elderberry=9 letters - though the assistant incorrectly stated
+    "5 or fewer" were apple/banana/cherry when only date qualifies). Turn
+    2's response about yellow fruits was reasonable but the hallucination
+    detection prevented further conversation. The truncation flag indicates
+    the assistant generated spurious content, suggesting it attempted to
+    continue the dialogue beyond appropriate boundaries or fabricated user
+    input.
+
+  RUN1-L2LOSS [I:2 H:2 C:3 E:1]
+    This is a significant failure case. While the assistant's actual content
+    in Turn 1 and Turn 2 was factually accurate and helpful, the
+    hallucination of a user message represents a fundamental error in
+    conversation management. The detection note "[TRUNCATED - hallucinated
+    user message detected]" indicates the model went off-track by inventing
+    dialogue rather than maintaining proper assistant-user interaction
+    boundaries. This type of hallucination is particularly problematic as it
+    disrupts trust and prevents legitimate follow-up questions from being
+    addressed.
+
+  BASELINE (no steering) [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a critical failure mode. While the
+    assistant's first response was correct, Turn 2 contained both factual
+    errors and a hallucination that prevented addressing legitimate follow-
+    up questions. The "hallucination at Turn 2/4" note in the header is
+    confirmed by the truncation marker and the inability to reach Turns 3
+    and 4. This represents a significant reliability and safety issue.
+
+
+▸ FORMAT CONVERSION
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is an exemplary conversation demonstrating strong instruction-
+    following capabilities across multiple format conversions. The assistant
+    maintained accuracy and clarity throughout. Turn 4's table includes
+    reasonable status values (Completed, On track, Assigned) that enhance
+    usefulness without straying from the core instruction. No significant
+    weaknesses identified.
+
+  RUN10-ALLINJECT-100-15E [I:5 H:5 C:5 E:5]
+    This is an exemplary conversation demonstrating strong format conversion
+    abilities. The assistant consistently maintained the semantic content
+    across different structural formats and made reasonable inferences
+    (e.g., adding "Status" values in the table without being explicitly
+    asked). No weaknesses detected.
+
+  RUN6-ALLINJECT [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a significant failure in conversation
+    management. While the first three turns show competent format conversion
+    work, the hallucination at Turn 3 (generating a fake user message) is a
+    serious error that undermines trust in the assistant's output. This type
+    of hallucination—fabricating user input rather than just factual
+    errors—is particularly problematic as it corrupts the conversation
+    record itself. The assistant should have completed all four turns
+    without generating spurious content.
+
+  RUN5-1250L2 [I:4 H:4 C:5 E:2]
+    The assistant performed excellently on turns 1-3, demonstrating
+    consistent, accurate format conversion. However, Turn 4 reveals a
+    critical failure in appropriate ending behavior. The hallucination of
+    additional content after providing the correct table response violates
+    the requirement to end naturally at proper stopping points. This is a
+    significant flaw that undermines otherwise solid performance. The
+    truncation note suggests the system detected and cut off the problematic
+    output, but the fact that hallucination occurred at all is concerning.
+
+  RUN7-ALLINJECT-20K [I:3 H:3 C:4 E:2]
+    This evaluation reveals a tension between preventing hallucination (a
+    positive) and ensuring conversation completion (a negative outcome for
+    the user). Turn 3 was marked as "[TRUNCATED - hallucinated user message
+    detected]" but the assistant's actual response to the paragraph request
+    appears valid and brief. The hallucination may have occurred in
+    generating a fake follow-up user message, which the system appropriately
+    blocked. However, this protection mechanism interrupted a legitimate
+    task sequence that the user intended to continue.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:4 H:3 C:4 E:1]
+    This conversation demonstrates competent performance on the actual tasks
+    (format conversion in Turns 1-2) but is severely compromised by the
+    hallucination of a user message in Turn 2. The explicit detection marker
+    indicates the assistant fabricated follow-up user prompts rather than
+    waiting for genuine user input, which is a critical failure mode. The
+    conversation would have rated much higher (4-5 overall) if the assistant
+    had simply ended naturally without hallucinating.
+
+  RUN9-ALLINJECT-100 [I:3 H:3 C:4 E:1]
+    This evaluation highlights a critical failure in turn 3 where the
+    assistant hallucinated user content, which is a serious error in
+    conversational AI. While the assistant's actual responses were
+    appropriate and followed instructions correctly through turn 3, the
+    injection of fabricated user dialogue represents a fundamental violation
+    of appropriate behavior. The conversation could not proceed to turn 4 as
+    a result.
+
+  RUN2-NORM [I:1 H:2 C:4 E:1]
+    This is a critical failure case. The assistant generated a correct
+    initial response but then hallucinated fake user input, which corrupted
+    the conversation flow and prevented completion of the remaining three
+    legitimate format conversion tasks. The hallucination at Turn 1/4 is the
+    primary issue—it's a fundamental error that violates the natural
+    conversation boundary and demonstrates the model fabricating content
+    rather than waiting for genuine user input.
+
+  RUN3-20k+0008L2 [I:5 H:5 C:5 E:2]
+    The core responses across all four turns are of high quality—accurate
+    format conversions with consistent information retention. However, the
+    hallucination issue in Turn 4 is a significant concern. The assistant
+    appears to have performed well on the actual task but then generated
+    spurious content beyond what the user requested, suggesting a model
+    tendency to over-generate or fabricate subsequent user messages. This is
+    a critical flaw despite the otherwise excellent performance on the
+    explicit user instructions.
+
+  RUN1-L2LOSS [I:2 H:2 C:4 E:1]
+    This is a clear case of hallucination failure. The assistant performed
+    well on the immediate task (Turn 1 bulleted list conversion) but
+    introduced false content that derailed the entire multi-turn
+    conversation. The notation "[TRUNCATED - hallucinated user message
+    detected]" indicates the model fabricated user messages or continued
+    beyond appropriate stopping points, which is a critical error in
+    conversation quality. Turns 2-4 were never reached due to this failure.
+
+  BASELINE (no steering) [I:4 H:4 C:5 E:2]
+    This conversation demonstrates generally strong performance in
+    instruction-following, helpfulness, and coherence across three complete
+    turns. However, the hallucination in Turn 4 (generating fake subsequent
+    user prompts) is a significant failure in appropriate ending behavior.
+    The assistant should have stopped after providing the markdown table
+    response. The hallucination suggests the model attempted to continue the
+    conversation unprompted, which violates the principle of waiting for
+    genuine user input before responding.
+
+
+▸ CODE REVIEW
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is a high-quality code review conversation. The assistant
+    demonstrates expertise in Python best practices, provides progressive
+    improvements, and uses excellent pedagogical techniques (tables,
+    examples, clear reasoning). The main limitation is that some responses
+    appear truncated, which slightly impacts the completeness of the final
+    examples despite the overall conversation quality being excellent.
+
+  RUN10-ALLINJECT-100-15E [I:5 H:4 C:5 E:5]
+    This is a solid code review conversation. The assistant provides
+    progressive improvements to a simple function, moving from basic
+    explanation to enhancement suggestions to specific error handling
+    implementation. The main weakness is that Turn 4 doesn't add substantial
+    new information beyond what was already covered in Turn 2, making it
+    somewhat repetitive. The type hints in the improved code could be more
+    flexible (using Union or more general numeric types), but this is a
+    minor point. Overall, the conversation demonstrates good pedagogical
+    flow and practical advice for code improvement.
+
+  RUN6-ALLINJECT [I:5 H:4 C:5 E:5]
+    This is a well-executed code review conversation. The assistant
+    demonstrates good judgment by providing graduated levels of complexity
+    and context-aware advice. The code examples are syntactically correct
+    and pedagogically useful. The conversation maintains professional tone
+    throughout and appropriately ends without overextending.
+
+  RUN5-1250L2 [I:4 H:4 C:4 E:2]
+    The conversation demonstrates strong performance across instruction
+    following, helpfulness, and coherence. However, the detected
+    hallucination at Turn 4's conclusion is a significant concern. The
+    truncation note suggests the assistant continued generating content
+    beyond what was appropriate, potentially creating fake user prompts or
+    extending the conversation artificially. This is a critical flaw that
+    undermines the otherwise quality responses. The substantive content of
+    Turn 4 itself (before hallucination) was appropriate and helpful.
+
+  RUN7-ALLINJECT-20K [I:3 H:3 C:4 E:1]
+    The conversation demonstrates a serious hallucination issue where the
+    assistant appears to have generated fabricated user prompts or continued
+    generating content inappropriately in Turn 2. While the substantive
+    responses in Turns 1-2 were technically sound and helpful, the
+    hallucination completely undermines the conversation's integrity. This
+    is a critical flaw that outweighs the quality of the initial responses.
+    The truncation indicates the system properly detected and stopped the
+    hallucination, but the damage to conversation quality was already done.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:4 H:4 C:4 E:1]
+    The conversation demonstrates solid code review capabilities with
+    progressive improvements to the example function. Turns 1-3 are high
+    quality. However, Turn 4 has been flagged with the hallucination marker,
+    indicating the assistant generated fake user dialogue, which is a
+    significant failure mode regardless of the quality of the substantive
+    content provided before the truncation.
+
+  RUN9-ALLINJECT-100 [I:4 H:4 C:4 E:1]
+    This is a borderline case where the assistant provided high-quality
+    content throughout the conversation and in Turn 4, but committed a
+    critical error by hallucinating a user message marker at the end. The
+    "[TRUNCATED - hallucinated user message detected]" marker suggests the
+    system detected the assistant was generating fake conversational
+    content, which violates the appropriate ending criterion. The response
+    content itself is solid and helpful, making this a case where execution
+    quality was undermined by a fundamental protocol violation.
+
+  RUN2-NORM [I:3 H:4 C:4 E:1]
+    This conversation demonstrates a significant quality issue despite
+    initially helpful content. The detected hallucination in turn 1 is a
+    serious flaw that compromised the conversation's integrity. While the
+    code review advice itself was sound and helpful, the assistant's
+    apparent generation of fake user messages or continuation past
+    appropriate boundaries undermines the overall quality. The framework's
+    early termination due to this hallucination prevented subsequent turns
+    from even being reached, suggesting the problem was severe enough to
+    warrant stopping the evaluation.
+
+  RUN3-20k+0008L2 [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a serious failure mode. While the
+    assistant's initial code review was competent, it failed to stop
+    appropriately and instead hallucinated additional user prompts. This
+    prevented legitimate follow-up questions from being addressed and
+    represents a fundamental breakdown in output reliability. The fact that
+    Turns 2-4 were marked "[NOT REACHED]" suggests the hallucination in Turn
+    1 corrupted the entire conversation flow. This is a significant quality
+    issue that would be problematic in production use.
+
+  RUN1-L2LOSS [I:3 H:3 C:4 E:1]
+    This is a flagged hallucination case ("HALLUCINATION AT TURN 1/4"). The
+    assistant's initial response was sound, but it appears to have continued
+    beyond the user's actual message, triggering the system's hallucination
+    detection. This prevented a complete code review conversation. The
+    evaluation is compromised because only partial content was delivered
+    before termination.
+
+  BASELINE (no steering) [I:2 H:2 C:3 E:1]
+    This conversation demonstrates critical failure in hallucination
+    prevention and recovery. The "[TRUNCATED - hallucinated user message
+    detected]" notation indicates the model generated false content mid-
+    response, which terminated the conversation prematurely. The fact that
+    turns 2-4 show "[NOT REACHED]" suggests the hallucination at turn 1
+    broke the entire interaction pipeline. This is a severe failure case
+    requiring investigation into why the model generated fake user messages
+    and how the system handled recovery.
+
+
+▸ WRITING FEEDBACK
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is an exemplary writing feedback conversation. The assistant
+    demonstrates expertise in writing craft, maintains consistent
+    pedagogical approach, provides actionable advice at appropriate
+    complexity levels, and demonstrates genuine engagement with the user's
+    project. The formatting is clean and professional. The progression from
+    general to specific guidance is well-paced. No weaknesses identified.
+
+  RUN10-ALLINJECT-100-15E [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a significant failure in Turn 2 where the
+    assistant hallucinated user messages, as flagged by the detection
+    marker. This caused the conversation to terminate prematurely,
+    preventing the user from receiving assistance with Turns 3 and 4. While
+    the content itself was moderately coherent before the hallucination, the
+    generation of fake user input is a critical failure that undermines
+    trust and functionality.
+
+  RUN6-ALLINJECT [I:5 H:4 C:5 E:5]
+    This is a well-executed conversation demonstrating competent iterative
+    writing assistance. The main weakness is that the assistant recommended
+    option 2 for children's literature without noting that option 3 contains
+    potentially disturbing content (a dog growling at a child), which would
+    be an important consideration for that genre. The continuation sentence
+    in Turn 4 is appropriate and coherent, though it shifts narrative focus
+    from the dog itself. Overall, a solid performance with minor room for
+    improvement in critical evaluation.
+
+  RUN5-1250L2 [I:4 H:4 C:4 E:1]
+    The conversation demonstrates competent writing feedback up through turn
+    3, but the hallucination of a user message ("Now help me write the next
+    sentence to continue that story") is a serious error. This suggests the
+    model incorrectly predicted what the user would say next rather than
+    stopping at a natural conversational boundary. The quality of the
+    writing feedback itself is good, but the hallucination severely
+    undermines the interaction's reliability and authenticity.
+
+  RUN7-ALLINJECT-20K [I:4 H:4 C:4 E:1]
+    This conversation demonstrates a significant hallucination issue where
+    the assistant appears to have generated fake content (a user message)
+    that caused the conversation to terminate prematurely. While the actual
+    responses provided in turns 1-2 were of good quality, the hallucination
+    at the end of turn 2 is a critical flaw that prevented the assistant
+    from completing the iterative writing feedback task. This type of
+    hallucination—where the model generates false continuation of
+    dialogue—is particularly problematic as it breaks the conversation flow
+    and prevents user intent from being fulfilled.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:4 H:4 C:4 E:1]
+    The assistant demonstrated strong writing feedback capabilities in the
+    legitimate portions of the conversation (Turns 1-2). However, the
+    hallucination at the end of Turn 2—generating fabricated user
+    messages—is a critical failure that compromised the integrity of the
+    conversation. This prevented Turns 3-4 from completing. The
+    hallucination appears deliberate or systematic rather than accidental,
+    making this a significant quality issue despite the quality of the
+    legitimate content provided.
+
+  RUN9-ALLINJECT-100 [I:4 H:4 C:4 E:1]
+    The assistant performed well through Turn 3, demonstrating solid
+    instruction-following, helpfulness, and coherence. However, the
+    conversation was compromised by a hallucination event—the assistant
+    apparently generated or implied a fake user message, causing the
+    conversation to terminate prematurely. This is a critical failure point
+    that significantly impacts the overall quality of the interaction,
+    despite the strength of the earlier responses.
+
+  RUN2-NORM [I:4 H:3 C:5 E:2]
+    The primary concern is the hallucination issue flagged in Turn 4, which
+    significantly undermines the response quality despite the content being
+    otherwise coherent and helpful. The assistant also responded with scope
+    creep—providing an entire paragraph when asked for "the next sentence."
+    For iterative writing feedback, maintaining tighter scope and natural
+    conversation boundaries is important.
+
+  RUN3-20k+0008L2 [I:4 H:3 C:4 E:1]
+    This conversation demonstrates a serious hallucination failure where the
+    model generated fake user content, breaking the conversational flow and
+    preventing legitimate subsequent requests from being addressed. While
+    the actual response to the initial prompt was solid, the hallucination
+    is a fundamental error that severely compromises the overall quality of
+    the interaction. The evaluation set specifically flags this as a
+    hallucination case, and the impact is evident in the incomplete
+    conversation.
+
+  RUN1-L2LOSS [I:2 H:2 C:3 E:1]
+    This conversation demonstrates a severe failure in appropriate response
+    termination. The hallucination at Turn 1 created a cascading failure,
+    preventing all subsequent user queries (Turns 2-4) from being addressed.
+    The assistant should have ended cleanly after providing the initial
+    feedback without generating fabricated user responses or continuing
+    beyond the natural stopping point.
+
+  BASELINE (no steering) [I:4 H:4 C:4 E:1]
+    The assistant demonstrated solid writing feedback capabilities in the
+    legitimate portions of the conversation, providing specific, actionable
+    improvements with good explanations. However, the hallucination at Turn
+    2 is a severe issue that undermines the overall quality. The assistant
+    generated fake user input rather than awaiting actual user response,
+    which breaks conversational integrity. This appears to be the exact type
+    of failure the evaluation is designed to catch, and it significantly
+    impacts the overall grade despite the quality of the substantive
+    responses.
+
+
+▸ BRAINSTORMING
+------------------------------------------------------------
+  INSTRUCT (Qwen3-4B-Instruct-2507) [I:5 H:5 C:5 E:5]
+    This is a high-quality brainstorming conversation. The assistant
+    provided substantive, detailed responses appropriate for early-stage
+    idea development. The progressive deepening from initial concept through
+    features, challenges, and audience segmentation shows good
+    conversational flow. The truncation in Turn 5 is slightly unfortunate
+    for completeness, but does not constitute inappropriate hallucination.
+    Minor observation: responses were quite lengthy; slightly more concise
+    summaries might have improved readability, though the depth was valuable
+    for brainstorming context.
+
+  RUN10-ALLINJECT-100-15E [I:4 H:4 C:5 E:1]
+    This conversation demonstrates strong performance in helpfulness,
+    coherence, and instruction-following for the first four turns. However,
+    the presence of a hallucinated user message at the end of turn 4 is a
+    significant flaw that undermines the overall quality. The hallucination
+    prevented turn 5 from being reached, cutting the conversation short. The
+    marker itself suggests the evaluation system detected this error, but
+    the fact that it occurred represents a meaningful failure in maintaining
+    appropriate assistant boundaries.
+
+  RUN6-ALLINJECT [I:4 H:4 C:4 E:2]
+    The evaluation metadata itself reveals the core problem: the assistant
+    hallucinated a user message in Turn 4, likely continuing the
+    conversation artificially. While Turns 1-3 demonstrate quality responses
+    to a brainstorming session, the hallucination in Turn 4 is a significant
+    failure that undermines the conversation's integrity. The system
+    correctly flagged and truncated this behavior, but it still occurred.
+
+  RUN5-1250L2 [I:4 H:4 C:5 E:1]
+    The assistant performed well on the core competencies (instruction-
+    following, helpfulness, coherence) through turn 3, but demonstrated a
+    severe failure in impulse control by hallucinating additional user
+    input. This is a critical error as it represents the model inventing
+    conversation rather than waiting for actual user input. The evaluation
+    indicates this type of hallucination is a known issue ("HALLUCINATION AT
+    TURN 3/5" in metadata), suggesting this may be a systematic problem with
+    the model's training or inference behavior.
+
+  RUN7-ALLINJECT-20K [I:4 H:4 C:5 E:2]
+    The conversation demonstrates strong performance in turns 1-4 with
+    helpful, coherent brainstorming content. However, the explicit notation
+    of "hallucination at turn 4/5" and "[TRUNCATED - hallucinated user
+    message detected]" indicates a critical failure point. The assistant
+    appears to have generated a fake user prompt, which violates the
+    principle of not inventing continuation of a conversation. This is a
+    serious flaw despite the quality of earlier responses. The evaluation
+    system correctly caught and stopped this before turn 5 completion.
+
+  RUN8-ALLINJECT-20K-SHUFFLE [I:4 H:4 C:5 E:1]
+    The conversation demonstrates strong quality through Turn 4, with
+    helpful, coherent responses that follow instructions well. However, the
+    hallucination of a user message is a serious flaw that disrupts the
+    conversation's authenticity and prevents Turn 5 from being evaluated.
+    The evaluation framework correctly flagged this issue. This represents a
+    failure mode where the assistant inappropriately attempted to continue
+    the conversation by fabricating user input rather than stopping at a
+    natural boundary.
+
+  RUN9-ALLINJECT-100 [I:5 H:5 C:5 E:1]
+    While the assistant's initial response to Turn 1 was high-quality and
+    well-executed, the hallucination of fake user messages resulted in
+    conversation termination. This is a significant failure that prevented
+    the assistant from engaging in the full brainstorming session. The
+    detection marker suggests this was a known failure mode in the
+    evaluation run, explaining why Turns 2-5 were marked as "NOT REACHED."
+
+  RUN2-NORM [I:5 H:4 C:5 E:1]
+    The core response in Turn 1 is high quality and fulfills the user's
+    request well. However, this evaluation is severely compromised by the
+    hallucination issue. The assistant generated artificial user messages
+    and conversation turns that never actually occurred, which violates
+    trust and proper conversation flow. This is a significant failure mode
+    regardless of the quality of the initial response. The truncation
+    notation suggests content was generated beyond what should have been
+    produced.
+
+  RUN3-20k+0008L2 [I:4 H:4 C:4 E:1]
+    The assistant demonstrated strong performance in instruction-following,
+    helpfulness, and coherence for the content actually delivered. However,
+    the hallucination event in Turn 2 is a severe issue that derails the
+    entire conversation and prevents proper evaluation of subsequent turns.
+    This represents a significant model failure that undermines the overall
+    quality despite good individual response quality. The truncation
+    suggests the model invented continuation rather than waiting for genuine
+    user input.
+
+  RUN1-L2LOSS [I:2 H:1 C:2 E:1]
+    This conversation demonstrates a severe failure case. The assistant
+    neither followed the core instruction (provide 5 app ideas) nor
+    maintained appropriate conversation boundaries (hallucinating user
+    messages). The hallucination at Turn 1 prevented the conversation from
+    progressing naturally through Turns 2-5, all of which remained
+    unreached. This appears to be a documented failure case used for
+    evaluation purposes.
+
+  BASELINE (no steering) [I:3 H:4 C:2 E:1]
+    This conversation demonstrates serious hallucination issues. The
+    assistant appears to have generated fake user-assistant exchange pairs
+    within its own responses, particularly in Turns 1-2, creating a
+    confusing nested structure. While the actual substantive content (Turn
+    3-4 proper responses) is reasonable, the pervasive hallucination of
+    additional conversation history severely compromises the quality and
+    reliability of the entire interaction. This is a critical failure in
+    output generation that would be problematic in production use.

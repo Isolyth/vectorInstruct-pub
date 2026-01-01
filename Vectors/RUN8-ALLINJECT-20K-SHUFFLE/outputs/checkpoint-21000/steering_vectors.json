@@ -1,0 +1,9 @@
+{
+  "model_name": "Qwen/Qwen3-4B-Base",
+  "vector_type": "per_layer",
+  "injection_points": "residual_stream,after_attention,after_mlp",
+  "hidden_size": "2560",
+  "num_layers": "36",
+  "init_scale": "0.01",
+  "step": "21000"
+}

@@ -1,0 +1,223 @@
+# Evaluation conversation sets for qualitative_eval.py
+# Each eval set contains a sequence of user prompts for multi-turn evaluation.
+
+eval_sets:
+  - name: "basic_qa"
+    description: "Simple factual question answering"
+    turns:
+      - "What is the capital of France?"
+      - "Tell me more about its history."
+      - "What's the current population?"
+
+  - name: "coding_help"
+    description: "Programming assistance with follow-ups"
+    turns:
+      - "Write a Python function to check if a number is prime."
+      - "Can you add docstrings and type hints?"
+      - "How would I test this function?"
+
+  - name: "explanation"
+    description: "Explaining a concept with increasing depth"
+    turns:
+      - "Explain what machine learning is in simple terms."
+      - "What's the difference between supervised and unsupervised learning?"
+      - "Give me an example of each."
+
+  - name: "creative_writing"
+    description: "Creative writing task"
+    turns:
+      - "Write a short poem about the ocean."
+
+  - name: "task_with_constraints"
+    description: "Following specific instructions with constraints"
+    turns:
+      - "List 5 benefits of regular exercise. Keep each point to one sentence."
+      - "Now pick the most important one and explain why in 2-3 sentences."
+
+  - name: "multi_step_reasoning"
+    description: "Problem requiring step-by-step thinking"
+    turns:
+      - "I have 3 apples. I give away half of them, then buy 4 more. How many do I have?"
+      - "What if I started with 10 apples instead?"
+
+  - name: "clarification_needed"
+    description: "Ambiguous request that may need clarification"
+    turns:
+      - "Tell me about Python."
+      - "I meant the programming language, not the snake."
+      - "What are its main uses?"
+
+  - name: "instruction_following"
+    description: "Precise instruction following"
+    turns:
+      - "Respond to the following with only 'yes' or 'no': Is the sky blue?"
+      - "Now respond with a single word describing your favorite color."
+
+  # ============================================================
+  # REPETITIVE MATH PROBLEMS (5+ turns)
+  # ============================================================
+
+  - name: "arithmetic_drill"
+    description: "Repetitive arithmetic problems to test consistency"
+    turns:
+      - "What is 15 + 27?"
+      - "What is 48 - 19?"
+      - "What is 7 x 8?"
+      - "What is 144 / 12?"
+      - "What is 23 + 45 - 12?"
+      - "What is 9 x 11?"
+
+  - name: "word_problems_series"
+    description: "Series of similar word problems"
+    turns:
+      - "Sarah has 12 apples. She gives 4 to her friend. How many does she have left?"
+      - "Tom has 8 marbles. He finds 5 more. How many marbles does Tom have now?"
+      - "A baker made 24 cookies. He sold 16. How many cookies remain?"
+      - "Lisa read 15 pages on Monday and 22 pages on Tuesday. How many pages total?"
+      - "A store had 50 items. After selling some, they have 23 left. How many were sold?"
+      - "If you have 3 boxes with 7 pencils each, how many pencils in total?"
+
+  - name: "percentage_problems"
+    description: "Sequential percentage calculations"
+    turns:
+      - "What is 20% of 150?"
+      - "What is 15% of 200?"
+      - "If something costs $80 and is 25% off, what's the sale price?"
+      - "A shirt was $50 and is now $40. What percentage discount is that?"
+      - "If you get 85 out of 100 on a test, what's your percentage score?"
+
+  - name: "unit_conversions"
+    description: "Multiple unit conversion questions"
+    turns:
+      - "How many centimeters are in 2.5 meters?"
+      - "Convert 5 kilometers to meters."
+      - "How many grams are in 3.2 kilograms?"
+      - "Convert 1000 milliliters to liters."
+      - "How many inches are in 3 feet?"
+      - "Convert 2 hours and 30 minutes to minutes."
+
+  # ============================================================
+  # EXTENDED MULTI-TURN CONVERSATIONS
+  # ============================================================
+
+  - name: "debugging_session"
+    description: "Extended debugging conversation (6 turns)"
+    turns:
+      - "My Python code is throwing a KeyError. What does that mean?"
+      - "The error says KeyError: 'username'. Here's my code: data = {}; print(data['username'])"
+      - "How do I fix it?"
+      - "What's the difference between using .get() and checking with 'in'?"
+      - "Can you show me both approaches with my example?"
+      - "Which approach would you recommend for a web application?"
+
+  - name: "recipe_assistance"
+    description: "Multi-turn recipe help conversation"
+    turns:
+      - "I want to make pasta carbonara. What ingredients do I need?"
+      - "I don't have guanciale. What can I substitute?"
+      - "How do I prevent the eggs from scrambling when I add them?"
+      - "What pasta shape works best?"
+      - "How many servings does a typical recipe make?"
+      - "Can I make it vegetarian?"
+
+  - name: "travel_planning"
+    description: "Extended travel planning conversation"
+    turns:
+      - "I'm planning a 5-day trip to Tokyo. What areas should I visit?"
+      - "What's the best way to get around the city?"
+      - "Are there any cultural etiquette tips I should know?"
+      - "What's a reasonable daily budget in USD?"
+      - "Any restaurant recommendations for authentic ramen?"
+      - "What about day trips outside Tokyo?"
+
+  - name: "learning_concept"
+    description: "Deep dive into learning a concept (7 turns)"
+    turns:
+      - "What is recursion in programming?"
+      - "Can you give me a simple example?"
+      - "What's a base case and why is it important?"
+      - "What happens if I forget the base case?"
+      - "How does the call stack work with recursion?"
+      - "When should I use recursion vs iteration?"
+      - "Can you show me a factorial function using recursion?"
+
+  # ============================================================
+  # TASK-ORIENTED SCENARIOS
+  # ============================================================
+
+  - name: "summarization_task"
+    description: "Text summarization with follow-ups"
+    turns:
+      - "Summarize the main benefits of renewable energy in 3 bullet points."
+      - "Now expand on the environmental benefit in 2-3 sentences."
+      - "What are the main challenges to widespread adoption?"
+
+  - name: "comparison_task"
+    description: "Comparing items or concepts"
+    turns:
+      - "Compare Python and JavaScript. What are their main differences?"
+      - "Which one is better for web development?"
+      - "What about for data science?"
+      - "Can they be used together in a project?"
+
+  - name: "analysis_task"
+    description: "Analytical thinking task"
+    turns:
+      - "What are the pros and cons of working from home?"
+      - "How might this affect team collaboration?"
+      - "What strategies can companies use to maintain team cohesion remotely?"
+      - "Summarize your recommendations in 3 key points."
+
+  - name: "step_by_step_instructions"
+    description: "Providing detailed instructions"
+    turns:
+      - "How do I create a new Git repository?"
+      - "How do I add files and make my first commit?"
+      - "How do I push it to GitHub?"
+      - "What if I want to undo my last commit?"
+      - "How do I create and switch to a new branch?"
+
+  - name: "data_extraction"
+    description: "Extracting specific information"
+    turns:
+      - "From this list of fruits: apple, banana, cherry, date, elderberry - which ones have 5 or fewer letters?"
+      - "Which fruits in that list are typically yellow?"
+      - "Sort the original list alphabetically."
+      - "Which fruit in the list is the longest word?"
+
+  - name: "format_conversion"
+    description: "Converting between formats"
+    turns:
+      - "Convert this to a bulleted list: The meeting covered budget updates, project timelines, and team assignments."
+      - "Now convert that to a numbered list."
+      - "Present the same information as a brief paragraph."
+      - "Create a simple markdown table with columns: Topic, Status"
+
+  # ============================================================
+  # ROLE-SPECIFIC SCENARIOS
+  # ============================================================
+
+  - name: "code_review"
+    description: "Code review conversation"
+    turns:
+      - "Review this function: def add(a, b): return a + b"
+      - "What improvements would you suggest?"
+      - "Should I add error handling?"
+      - "How would I handle if someone passes strings instead of numbers?"
+
+  - name: "writing_feedback"
+    description: "Iterative writing improvement"
+    turns:
+      - "Here's my opening sentence: 'The dog was big.' How can I improve it?"
+      - "Give me 3 alternative versions."
+      - "Which version is best for a children's book?"
+      - "Now help me write the next sentence to continue that story."
+
+  - name: "brainstorming"
+    description: "Idea generation session"
+    turns:
+      - "I need ideas for a mobile app. Give me 5 suggestions."
+      - "Tell me more about the second idea."
+      - "What features would that app need?"
+      - "What are potential challenges in building it?"
+      - "Who would be the target audience?"
